@@ -1,0 +1,48 @@
+# WRITTEN BUT NOT RUN. The environment this was written in has no Docker daemon, so nothing in
+# this file or in backend/Dockerfile has been built or started. Try it once and report problems.
+#
+#   cp .env.example .env     # then set POSTGRES_PASSWORD and GT_ADMIN_TOKEN
+#   docker compose up --build
+#
+# Only the backend is published, and only on the loopback address.
+name: goldterm
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: goldterm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in terminal/.env}
+      POSTGRES_DB: goldterm
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goldterm -d goldterm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Declared for Stage 3 (latest-tick cache). Nothing uses it yet, so it does not start by default.
+  redis:
+    image: redis:7-alpine
+    profiles: ["stage3"]
+
+  backend:
+    build:
+      context: ..
+      dockerfile: terminal/backend/Dockerfile
+    environment:
+      GT_DATABASE_URL: postgresql+psycopg://goldterm:${POSTGRES_PASSWORD}@postgres:5432/goldterm
+      GT_LEGACY_ROOT: /repo
+      GT_ADMIN_TOKEN: ${GT_ADMIN_TOKEN:-}
+      GT_DEFAULT_MODE: paper
+      GT_ALLOW_LIVE: "false"
+      GT_ALLOW_REAL_ACCOUNT: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  pgdata:

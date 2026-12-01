@@ -1,0 +1,7 @@
+.git
+**/__pycache__
+**/*.db
+**/*.db-wal
+**/*.db-shm
+tests/fixtures
+terminal/frontend/node_modules

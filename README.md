@@ -214,3 +214,9 @@ tests/              unittest suite + offline fixtures
 ```
 
 MIT. Made by [Jake Schincariol](https://opusjake.ai).
+
+## Terminal (an extension in this copy)
+
+This copy also contains `terminal/`, a local XAUUSD trading terminal being built on top of
+these skills. It is not part of the original project, it paper-trades by default, and it has
+its own tests. See `terminal/README.md` and `NOTICE.md`.
