@@ -27,11 +27,12 @@ def test_health_reports_what_is_not_connected(client):
     h = r.json()
     assert h["status"] == "ok" and h["database"]["status"] == "ok"
     assert h["broker"]["status"] == "not_configured"
-    assert h["market_data"]["status"] == "unavailable"
+    assert h["market_data"]["status"] == "not_configured"
     assert h["macro"]["status"] == "unavailable" and h["agent"]["status"] == "not_configured"
     assert h["trading_ready"]["ready"] is False
     assert any(b.startswith("broker") for b in h["trading_ready"]["blockers"])
     assert any(b.startswith("market_data") for b in h["trading_ready"]["blockers"])
+    assert "execution: not built yet (Stage 10)" in h["trading_ready"]["blockers"]
 
 
 def test_health_contains_no_prices_or_account_figures(client):

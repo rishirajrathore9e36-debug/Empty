@@ -22,6 +22,9 @@ RULES = {
     "goldterm.events": LEAVES + ["goldterm.safety"],
     "goldterm.db": LEAVES + ["goldterm.safety", "goldterm.events"],
     "goldterm.legacy": LEAVES + ["goldterm.safety", "goldterm.db", "goldterm.events"],
+    # market data reads prices and stores candles: it knows nothing of orders, risk, safety, the AI or the web layer
+    "goldterm.marketdata": ["goldterm.agent", "goldterm.execution", "goldterm.risk", "goldterm.safety",
+                            "goldterm.api", "goldterm.app", "goldterm.core", "goldterm.legacy"],
 }
 DYNAMIC_CALLS = {"exec", "eval", "__import__", "compile"}
 LOADER = "legacy/loader.py"
@@ -152,3 +155,21 @@ def test_legacy_scripts_are_not_imported_by_name_anywhere():
         module, is_package = module_of(PKG, path, "goldterm")
         for name in imports_of(path, module, is_package):
             assert not name.split(".")[0].startswith("trader"), (module, name)
+
+
+def test_market_data_has_no_order_or_trade_vocabulary():
+    banned = ("order_send", "order_check", "submit_order", "place_order", "guard_order_submission", "/v1/orders")
+    for path in (PKG / "marketdata").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        assert not [word for word in banned if word in text], path
+
+
+def test_the_layering_rule_for_market_data_is_enforced(tmp_path):
+    pkg = tmp_path / "fake"
+    for d in ("marketdata", "execution"):
+        (pkg / d).mkdir(parents=True)
+        (pkg / d / "__init__.py").write_text("")
+    (pkg / "__init__.py").write_text("")
+    (pkg / "marketdata" / "bad.py").write_text("from ..execution import place\n")
+    found = scan(pkg, "fake", {"fake.marketdata": ["fake.execution"]})
+    assert any("fake.marketdata.bad imports" in p for p in found)

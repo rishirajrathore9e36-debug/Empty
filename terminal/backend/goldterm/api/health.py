@@ -12,10 +12,6 @@ from .deps import get_core
 router = APIRouter()
 
 # Not built yet. These are reported as they are, never as healthy.
-_BROKER = {"status": "not_configured",
-           "detail": "No MT5 bridge exists yet (Stage 3). No account, position or order data is available."}
-_MARKET_DATA = {"status": "unavailable",
-                "detail": "No market data source is connected (Stage 3). No price is shown or estimated."}
 _MACRO = {"status": "unavailable", "detail": "No macro provider is configured (Stage 6)."}
 _AGENT = {"status": "not_configured", "detail": "The Claude agent is not built yet (Stage 7)."}
 
@@ -34,12 +30,17 @@ def health(core: Core = Depends(get_core)) -> dict:
     except Exception as exc:
         safety = {"status": "error", "detail": type(exc).__name__}
 
-    blockers = []
+    try:
+        broker, market_data = core.market.components()
+    except Exception as exc:
+        broker = market_data = {"status": "error", "detail": type(exc).__name__}
+
+    blockers = ["execution: not built yet (Stage 10)"]
     if database["status"] != "ok":
         blockers.append("database: %s" % database["status"])
     if safety.get("kill_switch", {}).get("engaged", True):
         blockers.append("safety: kill switch engaged or unreadable")
-    for name, part in (("broker", _BROKER), ("market_data", _MARKET_DATA)):
+    for name, part in (("broker", broker), ("market_data", market_data)):
         if part["status"] != "ok":
             blockers.append("%s: %s" % (name, part["status"]))
     return {
@@ -48,8 +49,8 @@ def health(core: Core = Depends(get_core)) -> dict:
         "time_utc": iso(core.clock()),
         "database": database,
         "safety": safety,
-        "broker": _BROKER,
-        "market_data": _MARKET_DATA,
+        "broker": broker,
+        "market_data": market_data,
         "macro": _MACRO,
         "agent": _AGENT,
         "trading_ready": {"ready": not blockers, "blockers": blockers},

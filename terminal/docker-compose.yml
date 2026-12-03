@@ -22,7 +22,8 @@ services:
       timeout: 3s
       retries: 10
 
-  # Declared for Stage 3 (latest-tick cache). Nothing uses it yet, so it does not start by default.
+  # Not used by Stage 3 either: the latest tick lives in the backend's memory. It becomes useful only when
+  # several backend processes must share it, so it does not start by default.
   redis:
     image: redis:7-alpine
     profiles: ["stage3"]
@@ -38,6 +39,9 @@ services:
       GT_DEFAULT_MODE: paper
       GT_ALLOW_LIVE: "false"
       GT_ALLOW_REAL_ACCOUNT: "false"
+      GT_BRIDGE_URL: ${GT_BRIDGE_URL:-}
+      GT_BRIDGE_READ_KEY: ${GT_BRIDGE_READ_KEY:-}
+      GT_SYMBOL: ${GT_SYMBOL:-XAUUSD}
     depends_on:
       postgres:
         condition: service_healthy

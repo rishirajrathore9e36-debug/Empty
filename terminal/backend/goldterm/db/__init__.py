@@ -1,7 +1,7 @@
 from sqlalchemy.engine import Engine
 
 from .base import Base, UTCDateTime, make_engine, make_session_factory
-from .models import Event, SystemState
+from .models import Candle, Event, SystemState
 
 
 def init_db(engine: Engine) -> None:
@@ -9,4 +9,4 @@ def init_db(engine: Engine) -> None:
     Base.metadata.create_all(engine)
 
 
-__all__ = ["Base", "UTCDateTime", "make_engine", "make_session_factory", "Event", "SystemState", "init_db"]
+__all__ = ["Base", "UTCDateTime", "make_engine", "make_session_factory", "Event", "SystemState", "Candle", "init_db"]

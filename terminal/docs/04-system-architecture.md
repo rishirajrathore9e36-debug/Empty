@@ -44,6 +44,8 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
     scripts/pin_legacy.py         records or checks SHA-256 pins of the audited legacy scripts
     scripts/mutation_check.py     breaks each safeguard in a scratch copy, expects the tests to fail
     scripts/smoke_server.py       drives a real uvicorn process over HTTP and WebSocket
+    scripts/smoke_market.py       real backend + real bridge process, MT5 test double behind it
+    scripts/fake_mt5_bridge.py    TEST HARNESS: the real bridge on top of the MT5 test double
     backend/
       pyproject.toml
       Dockerfile                  written, not run
@@ -52,12 +54,12 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
         timeutil.py               UTC helpers                                         (built)
         core.py                   wires engine, bus, safety kernel                    (built)
         app.py                    FastAPI factory                                     (built)
-        db/                       engine, models (events, system_state)               (built)
+        db/                       engine, models (events, system_state, candles)      (built)
         events/                   persisted event bus                                 (built)
         safety/                   modes, kill switch, live arming, order guard        (built)
         legacy/                   pinned loader, oracles over the old scripts         (built)
-        api/                      health, events, safety, WebSocket                   (built)
-        marketdata/               bridge client, freshness, candles                   stage 3
+        api/                      health, events, safety, market, WebSocket           (built)
+        marketdata/               bridge client, server clock, freshness, candles     (built, stage 3)
         analysis/                 indicators, structure, multi-timeframe              stage 5
         macro/                    providers, calendar, bias                           stage 6
         agent/                    tools, workflow, proposal schema                    stage 7
@@ -66,7 +68,7 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
         execution/                ledger, paper venue, reconciliation                 stage 10
         backtest/                 replay, walk-forward, resampling                    stage 11
       tests/
-    mt5-bridge/                   Windows-side service                                stage 3
+    mt5-bridge/                   gt_bridge.py: read-only, single file                (built, stage 3)
     frontend/                     React application                                   stage 4
 ```
 
@@ -189,16 +191,36 @@ four separate conditions.
   comment or magic field (field sizes to be confirmed in Stage 3). Mismatches publish events and
   block new orders until resolved.
 
-### 5.6 MT5 bridge security (stage 3, proposed)
+### 5.6 MT5 bridge security (stage 3: read side built; trade side is stage 12)
 
-* Listens on one LAN address only, with a source address allowlist.
-* Every request is signed with HMAC-SHA256 over method, path, body hash, timestamp and nonce.
-  Clock skew limit and a nonce cache give replay protection. TLS with a pinned certificate is
-  recommended because signatures give integrity, not secrecy.
-* Separate keys for read endpoints and trade endpoints.
-* Bridge hard limits independent of the backend: maximum lots per order and in total, symbol
-  allowlist, orders per minute, a halt file that blocks every trade endpoint, and a refusal of real
-  accounts unless explicitly enabled on the Windows side.
+Built and tested in Stage 3 (`terminal/mt5-bridge/gt_bridge.py`, protocol GTv1):
+
+* **Read only.** The file contains no order code (a test searches it for the MetaTrader5 order,
+  check and close functions), uses no MT5 login or password (it attaches to the terminal that is
+  already logged in), and answers GET only. Any other method gets 405 without touching MT5.
+* **Signed requests.** HMAC-SHA256 over `GTv1`, method, the exact path and query, a timestamp, a
+  random nonce and the body hash, with a key of at least 32 characters from the environment.
+  Skew limit 30 seconds, nonce cache for replay protection, constant-time comparison.
+* **Signed replies.** The reply is signed over the request's nonce, a timestamp, the HTTP status and
+  the body hash. The backend refuses any reply that is unsigned, signed with another key, or signed
+  for another request. An unsigned 401 or 403 is reported as an authentication problem. Nothing
+  from a refused reply is used.
+* **Scope.** A required `--symbols` allow-list (a symbol outside it is refused before MT5 is
+  asked), an optional source-address allow-list, and a refusal to listen on a non-loopback address
+  without one. Positions and orders are filtered to the allowed symbols. The account login is
+  masked and the account holder's name is never sent.
+* **Honest data.** A value MT5 does not provide is `null`. NaN and infinity never leave the bridge.
+  MT5 being down is a signed 503 `mt5_unavailable`, not an empty answer. The bridge re-initialises
+  MT5 itself, at most every two seconds.
+* **Single threaded**, because the MT5 Python API is not thread safe.
+
+Known limits: the channel is signed but not encrypted (plain HTTP on the LAN), so prices and the
+balance could be read by someone on the same network. Use a network you trust. TLS with a pinned
+certificate is a later hardening step.
+
+Planned for Stage 12, not built: separate trade key and trade endpoints, per-order and total lot
+limits, an orders-per-minute limit, a halt file that blocks every trade endpoint, and a refusal of
+real accounts unless enabled on the Windows side.
 
 ## 6. Data model
 
@@ -206,7 +228,8 @@ four separate conditions.
 | --- | --- | --- |
 | `events` | append-only activity and audit log, one row per real event **(built)** | 2 |
 | `system_state` | persisted mode, kill switch, arming state **(built)** | 2 |
-| `candles`, `symbols`, `account_snapshots` | market and account data from MT5 | 3 |
+| `candles` | completed candles, UTC time plus the broker's own timestamp, offset used and whether it was observed or assumed **(built)** | 3 |
+| `symbols`, `account_snapshots` | stored symbol specifications and account history (today they are read live from the bridge and not stored) | later |
 | `macro_observations`, `calendar_events` | macro data with source and timestamps | 6 |
 | `agent_runs`, `tool_calls`, `proposals` | what the agent was asked, called and proposed | 7 |
 | `risk_decisions` | every approval and rejection with its inputs and hash | 9 |
@@ -232,10 +255,41 @@ The server checks the `Origin` header of WebSocket connections against an allowl
 
 ## 8. Time
 
-Every timestamp is UTC. The MT5 server clock is offset from UTC and shifts with daylight saving;
-Stage 3 detects the offset from live ticks and stores UTC. Sessions (Asia, London, New York) are
-defined in UTC with their daylight-saving rules. The dashboard shows the user's own zone
-(Asia/Calcutta) next to UTC.
+Every timestamp the backend stores or serves is UTC. MT5's Python API returns tick and candle
+times as the **broker's server time written as if it were UTC**. For a server on UTC+2 every raw
+time is two hours ahead of the truth, so nothing from MT5 may be used without correction.
+
+Nothing in the API says what the offset is, so Stage 3 **measures** it (`marketdata/servertime.py`):
+
+1. For each new tick, `tick time - the bridge computer's UTC clock` equals the offset minus the
+   tick's age. The value is snapped to the nearest half hour, and discarded (not rounded) when it is
+   not within two minutes of one.
+2. An offset is adopted only after three **distinct** ticks in a row agree. The same tick repeated
+   (market closed) never counts. One odd sample changes nothing. A different offset needs the same
+   three-in-a-row proof, and then publishes `marketdata.server_offset_changed` (a warning).
+3. The adopted offset is stored in `system_state`. After a restart it is used for displaying tick
+   age, but reported as `persisted`, and **candles are not stored** until live ticks have confirmed
+   it again in this run (the broker may have changed its clock while the backend was off).
+4. Tick age is `bridge clock - tick UTC time`, so it does not depend on the backend computer's
+   clock. Fresh is up to 10 s, delayed up to 60 s, stale beyond; a tick dated more than 5 s in the
+   future is `clock_error`.
+
+Candles (`marketdata/service.py`): a bar is stored only once the broker's own clock (the newest
+tick time returned with the candles) has passed its end. Each row keeps the broker's timestamp,
+which identifies the bar, the offset used, and `offset_basis`:
+
+* `observed`: the bar opened after the offset was first measured, so the conversion is trustworthy;
+* `assumed`: older history, converted on the assumption that the broker's clock did not change
+  inside the fetched window. A daylight-saving change inside a backfill makes the earlier part wrong
+  by an hour. The flag says so, and the stored `server_time` allows an exact repair once the
+  broker's rule is known.
+
+A stored row's time is never rewritten by a later sync. Before storing, the newest tick in the same
+reply is compared with the measured offset: if they disagree, a change is under way and nothing is
+stored until it is confirmed.
+
+Sessions (Asia, London, New York) will be defined in UTC with their daylight-saving rules. The
+dashboard will show the user's own zone (Asia/Calcutta) next to UTC.
 
 ## 9. Security model
 
@@ -250,10 +304,47 @@ defined in UTC with their daylight-saving rules. The dashboard shows the user's 
 
 | item | note |
 | --- | --- |
-| MetaTrader5 Python package | expected to be Windows-only. Confirm in Stage 3 |
+| MetaTrader5 Python package | Windows only (confirmed: wheels exist for Python 3.12 to 3.14, version 5.0.6231). On the user's laptop with Python 3.14, `initialize()` succeeded on `VTMarkets-Demo` and a live `XAUUSD-VIP` tick was returned |
 | Lightweight Charts | licence requires attribution. Verify the exact terms in Stage 4 |
 | PostgreSQL | not exercised yet (tests run on SQLite). Concurrent writers can expose event ids out of order. The fix is an advisory lock when staging events, to be added and tested when Postgres is first used |
 | Migrations | Stage 2 creates tables directly. Alembic arrives before the first schema change on real data |
 | Redis | declared in compose behind a profile. No code uses it yet |
 | Docker | the compose and Dockerfile were written where no Docker daemon exists. Not run |
 | Single process | the event wake-up is in-process. Several backend processes would need Redis fan-out |
+
+## 11. Market data (Stage 3)
+
+```
+ Windows laptop                                        Mac (backend)
+ +-------------------+   signed GET, plain HTTP   +--------------------------------------------+
+ | MetaTrader 5      |<--------------------------| marketdata.client  (verifies every reply)  |
+ | gt_bridge.py      |-------------------------->| marketdata.service                         |
+ | (read only)       |   signed JSON reply       |   server clock: measure offset, persist    |
+ +-------------------+                           |   ticks: freshness, state events           |
+                                                 |   candles: complete bars only, UTC, upsert |
+                                                 | api/market.py, api/health.py, event log    |
+                                                 +--------------------------------------------+
+```
+
+State the backend reports (never a price it does not have):
+
+| thing | values |
+| --- | --- |
+| connection | `not_configured`, `connected`, `disconnected` with a reason: `bridge_unreachable`, `mt5_unavailable`, `auth_failed`, `bad_response` |
+| tick freshness | `fresh`, `delayed`, `stale`, `clock_error`, `unknown` (offset not measured) |
+| server-time offset source | `observed`, `persisted`, `provisional`, `unknown` |
+| `/api/health` broker | `ok`, `not_configured`, `disconnected`, `unavailable` (nobody asked the bridge recently) |
+| `/api/health` market data | `ok`, `delayed`, `stale`, `clock_error`, `not_configured`, `unavailable` |
+
+Events are published on real transitions only: `marketdata.connected`, `marketdata.disconnected`,
+`marketdata.tick_fresh`, `marketdata.tick_stale`, `marketdata.server_offset_changed`, and
+`marketdata.candles_synced` (manual syncs and the first backfill of each timeframe).
+
+A background poller (default every 5 s, doubling up to 30 s while the bridge fails) keeps the state
+current even when nobody is looking at the dashboard. Each cycle asks the bridge for health, then
+the tick, and when due syncs candles (first a backfill, then the newest 120 bars). Setting
+`GT_MARKET_POLL_SECONDS=0` switches it off.
+
+Tick-by-tick storage is deliberately not done: only the latest tick is kept in memory. Stage 11
+will decide what tick history the backtester needs.
+

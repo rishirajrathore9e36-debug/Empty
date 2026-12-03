@@ -6,14 +6,20 @@ modes selectable. Arming (see safety.kernel) is a separate, expiring, per-sessio
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping, Optional, Tuple
+from urllib.parse import urlsplit
 
 from .safety.modes import LIVE_CAPABLE, Mode, parse_mode
 
 MIN_ADMIN_TOKEN_LENGTH = 16
 DEFAULT_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
+
+MIN_BRIDGE_KEY_LENGTH = 32
+TIMEFRAMES = ("M1", "M5", "M15", "M30", "H1", "H4", "D1")
+_SYMBOL_RE = re.compile(r"^[A-Za-z0-9._#@-]{1,32}$")
 
 _TRUE = {"1", "true", "yes", "on"}
 _FALSE = {"0", "false", "no", "off"}
@@ -58,6 +64,18 @@ class Settings:
     allowed_origins: Tuple[str, ...] = DEFAULT_ORIGINS
     ws_heartbeat_seconds: float = 15.0
     legacy_root: Optional[Path] = None
+    # --- market data (Stage 3). Both bridge settings are needed together; with neither, the market
+    # data layer reports "not_configured" and nothing is shown or estimated.
+    bridge_url: Optional[str] = None
+    bridge_key: Optional[str] = field(default=None, repr=False)
+    symbol: str = "XAUUSD"
+    tick_fresh_seconds: float = 10.0
+    tick_stale_seconds: float = 60.0
+    bridge_timeout_seconds: float = 5.0
+    market_poll_seconds: float = 5.0
+    candle_sync_seconds: float = 60.0
+    candle_timeframes: Tuple[str, ...] = ("M1", "M5", "M15", "H1", "H4", "D1")
+    candle_backfill: int = 1000
 
     def __post_init__(self) -> None:
         if self.default_mode in LIVE_CAPABLE:
@@ -72,9 +90,38 @@ class Settings:
             raise ConfigError("GT_ARM_MAX_ATTEMPTS must be between 1 and 20")
         if not 0.05 <= self.ws_heartbeat_seconds <= 300:
             raise ConfigError("GT_WS_HEARTBEAT_SECONDS must be between 0.05 and 300")
+        self._check_market()
         for origin in self.allowed_origins:
             if not origin.startswith(("http://", "https://")) or origin.endswith("/"):
                 raise ConfigError("GT_ALLOWED_ORIGINS entries must look like http://host:port, got %r" % origin)
+
+    def _check_market(self) -> None:
+        if (self.bridge_url is None) != (self.bridge_key is None):
+            raise ConfigError("GT_BRIDGE_URL and GT_BRIDGE_READ_KEY must be set together")
+        if self.bridge_url is not None:
+            parts = urlsplit(self.bridge_url)
+            if (parts.scheme not in ("http", "https") or not parts.hostname or parts.path not in ("", "/")
+                    or parts.query or parts.fragment or parts.username):
+                raise ConfigError("GT_BRIDGE_URL must look like http://192.168.1.10:8765")
+            if len(self.bridge_key or "") < MIN_BRIDGE_KEY_LENGTH:
+                raise ConfigError("GT_BRIDGE_READ_KEY must be at least %d characters" % MIN_BRIDGE_KEY_LENGTH)
+        if not _SYMBOL_RE.match(self.symbol):
+            raise ConfigError("GT_SYMBOL must be a broker symbol name such as XAUUSD-VIP")
+        if not 1 <= self.tick_fresh_seconds <= 600:
+            raise ConfigError("GT_TICK_FRESH_SECONDS must be between 1 and 600")
+        if not self.tick_fresh_seconds < self.tick_stale_seconds <= 3600:
+            raise ConfigError("GT_TICK_STALE_SECONDS must be larger than GT_TICK_FRESH_SECONDS and at most 3600")
+        if not 0.5 <= self.bridge_timeout_seconds <= 60:
+            raise ConfigError("GT_BRIDGE_TIMEOUT_SECONDS must be between 0.5 and 60")
+        if self.market_poll_seconds != 0 and not 0.05 <= self.market_poll_seconds <= 3600:
+            raise ConfigError("GT_MARKET_POLL_SECONDS must be 0 (off) or between 0.05 and 3600")
+        if self.candle_sync_seconds != 0 and not 1 <= self.candle_sync_seconds <= 86400:
+            raise ConfigError("GT_CANDLE_SYNC_SECONDS must be 0 (off) or between 1 and 86400")
+        if len(set(self.candle_timeframes)) != len(self.candle_timeframes) or \
+                any(tf not in TIMEFRAMES for tf in self.candle_timeframes):
+            raise ConfigError("GT_CANDLE_TIMEFRAMES must be a list without repeats from %s" % ", ".join(TIMEFRAMES))
+        if not 1 <= self.candle_backfill <= 5000:
+            raise ConfigError("GT_CANDLE_BACKFILL must be between 1 and 5000")
 
     @classmethod
     def from_env(cls, environ: Optional[Mapping[str, str]] = None) -> "Settings":
@@ -88,6 +135,8 @@ class Settings:
         raw_origins = (env.get("GT_ALLOWED_ORIGINS") or "").strip()
         origins = tuple(o.strip() for o in raw_origins.split(",") if o.strip()) if raw_origins else d.allowed_origins
         raw_legacy = (env.get("GT_LEGACY_ROOT") or "").strip()
+        raw_tfs = (env.get("GT_CANDLE_TIMEFRAMES") or "").strip()
+        timeframes = tuple(t.strip().upper() for t in raw_tfs.split(",") if t.strip()) if raw_tfs else d.candle_timeframes
         return cls(
             database_url=(env.get("GT_DATABASE_URL") or d.database_url).strip(),
             default_mode=mode,
@@ -100,4 +149,14 @@ class Settings:
             allowed_origins=origins,
             ws_heartbeat_seconds=_number(env, "GT_WS_HEARTBEAT_SECONDS", d.ws_heartbeat_seconds, float),
             legacy_root=Path(raw_legacy) if raw_legacy else None,
+            bridge_url=(env.get("GT_BRIDGE_URL") or "").strip() or None,
+            bridge_key=(env.get("GT_BRIDGE_READ_KEY") or "").strip() or None,
+            symbol=(env.get("GT_SYMBOL") or d.symbol).strip(),
+            tick_fresh_seconds=_number(env, "GT_TICK_FRESH_SECONDS", d.tick_fresh_seconds, float),
+            tick_stale_seconds=_number(env, "GT_TICK_STALE_SECONDS", d.tick_stale_seconds, float),
+            bridge_timeout_seconds=_number(env, "GT_BRIDGE_TIMEOUT_SECONDS", d.bridge_timeout_seconds, float),
+            market_poll_seconds=_number(env, "GT_MARKET_POLL_SECONDS", d.market_poll_seconds, float),
+            candle_sync_seconds=_number(env, "GT_CANDLE_SYNC_SECONDS", d.candle_sync_seconds, float),
+            candle_timeframes=timeframes,
+            candle_backfill=_number(env, "GT_CANDLE_BACKFILL", d.candle_backfill, int),
         )

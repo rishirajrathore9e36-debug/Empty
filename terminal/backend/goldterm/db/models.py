@@ -1,9 +1,9 @@
-"""Tables created in Stage 2: the event log and the persisted system state."""
+"""Tables: the event log and persisted system state (Stage 2), candles (Stage 3)."""
 from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import JSON, String, Text
+from sqlalchemy import JSON, BigInteger, Float, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy import event as sa_event
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -33,6 +33,34 @@ class SystemState(Base):
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     value: Mapped[dict] = mapped_column(JSON, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+
+
+class Candle(Base):
+    """One COMPLETED candle. server_time is the broker's own timestamp and identifies the bar;
+    open_time is the same instant in UTC, derived with offset_seconds (kept on the row so a wrong
+    offset can be found and repaired later). offset_basis says how much to trust that offset:
+    "observed" (the bar is newer than the first live measurement of this offset) or "assumed"
+    (older history, converted on the assumption that the broker's clock did not change)."""
+
+    __tablename__ = "candles"
+    __table_args__ = (UniqueConstraint("symbol", "timeframe", "server_time", name="uq_candle_server_time"),
+                      Index("ix_candle_open_time", "symbol", "timeframe", "open_time"))
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    symbol: Mapped[str] = mapped_column(String(32), nullable=False)
+    timeframe: Mapped[str] = mapped_column(String(4), nullable=False)
+    server_time: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    open_time: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    offset_seconds: Mapped[int] = mapped_column(Integer, nullable=False)
+    offset_basis: Mapped[str] = mapped_column(String(16), nullable=False)
+    open: Mapped[float] = mapped_column(Float, nullable=False)
+    high: Mapped[float] = mapped_column(Float, nullable=False)
+    low: Mapped[float] = mapped_column(Float, nullable=False)
+    close: Mapped[float] = mapped_column(Float, nullable=False)
+    tick_volume: Mapped[int] = mapped_column(BigInteger, nullable=True)
+    spread: Mapped[int] = mapped_column(Integer, nullable=True)
+    real_volume: Mapped[int] = mapped_column(BigInteger, nullable=True)
+    fetched_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
 
 
 @sa_event.listens_for(Event, "before_update")

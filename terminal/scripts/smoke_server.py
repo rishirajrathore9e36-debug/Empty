@@ -108,7 +108,7 @@ def main():
         st, h = http("GET", "/api/health")
         check("health: ok and not ready to trade", st == 200 and h["status"] == "ok" and h["trading_ready"]["ready"] is False)
         check("health: broker and market data reported as not connected",
-              h["broker"]["status"] == "not_configured" and h["market_data"]["status"] == "unavailable")
+              h["broker"]["status"] == "not_configured" and h["market_data"]["status"] == "not_configured")
         asyncio.run(websocket_checks())
 
         # live arming with the code read from the server's own log, as an operator would
