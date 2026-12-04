@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* One restrained palette. Brass is the identity colour (gold) and is used for the bid line, the
+   active page and focus rings. Teal, coral and amber are reserved for data state, and state is never
+   shown by colour alone: every state also has a glyph and a word. */
+@theme {
+  --color-ink: #0d1117;
+  --color-panel: #131a22;
+  --color-raised: #1a232e;
+  --color-line: #263240;
+  --color-text: #d5dce4;
+  --color-mute: #8392a3;
+  --color-faint: #5a6878;
+  --color-brass: #cdb27a;
+  --color-up: #35b89c;
+  --color-down: #e2645d;
+  --color-warn: #e6a23c;
+  --font-sans: "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

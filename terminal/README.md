@@ -5,7 +5,9 @@ day-trader-skill repository (attribution and licence: `../NOTICE.md`).
 
 **Paper trading is the default. Live trading is not implemented yet.** There is no order code
 anywhere: the MT5 bridge is read only. Market data flows in only when you configure the bridge,
-and `/api/health` says plainly what is and is not connected instead of pretending.
+and `/api/health` says plainly what is and is not connected instead of pretending. The dashboard
+shows only what the backend reports: where there is no data it says so, and it never draws a
+price, a figure or a candle that the backend did not send.
 
 ## Where things stand
 
@@ -13,21 +15,28 @@ and `/api/health` says plainly what is and is not connected instead of pretendin
 | --- | --- | --- |
 | 1 | repository audit, architecture, roadmap (`docs/01` to `docs/05`) | done |
 | 2 | backend foundation: database, event log, WebSocket, safety kernel, pinned legacy adapter | done and tested |
-| 3 | read-only MT5 bridge, real ticks and candles, broker-clock correction, freshness, disconnect detection | built and tested against a test double; **real-terminal proof pending** (needs your laptop run) |
-| 4 to 12 | dashboard, technical analysis, macro, Claude agent, strategies, independent risk, paper execution, backtesting, live execution | not started |
+| 3 | read-only MT5 bridge, real ticks and candles, broker-clock correction, freshness, disconnect detection | built and tested. **Partly proven on your real VT Markets demo account (2026-12-03):** the bridge on your laptop and the backend on your Mac gave a connected state, fresh real ticks and a measured broker-clock offset of +2 hours. Not yet seen on real hardware: candles stored from the real terminal, unplugging the network, a market close |
+| 4 | real-time dashboard: overview, live market with a candlestick chart, system logs, settings; nine more pages that say "Not available" until their stage | built and tested (below). **Not yet opened by you on your real setup** |
+| 5 to 12 | technical analysis, macro, Claude agent, strategies, independent risk, paper execution, backtesting, live execution | not started |
 
 Start with `docs/05-roadmap.md`: it lists the stages and what is needed from you next.
 
-## What was verified (2026-12-03)
+## What was verified (2026-12-04, unless a row says otherwise)
 
 | check | how to re-run | result |
 | --- | --- | --- |
 | the original 315 tests, including the repo-wide no-em-dash rule | `python3 -m unittest discover -s tests` (repo root) | pass |
-| backend tests | `cd terminal/backend && python3 -m pytest` | 377 pass |
+| backend tests | `cd terminal/backend && python3 -m pytest` | 388 pass |
 | legacy scripts are the audited bytes | `python3 terminal/scripts/pin_legacy.py --check` | all 11 match |
-| 52 deliberate breakages of safeguards (kill switch ignored, token not compared, live mode selectable without the server flag, broker time not corrected to UTC, a forming candle stored, an unsigned bridge reply accepted, the bridge answering POST or skipping its signature check, ...) | `python3 terminal/scripts/mutation_check.py` (about 7 minutes; `--shard=I/N` runs parts side by side) | the suite caught all 52 |
+| 52 deliberate breakages of safeguards (kill switch ignored, token not compared, live mode selectable without the server flag, broker time not corrected to UTC, a forming candle stored, an unsigned bridge reply accepted, the bridge answering POST or skipping its signature check, ...) | `python3 terminal/scripts/mutation_check.py` (about 7 minutes; `--shard=I/N` runs parts side by side) | the suite caught all 52 (run 2026-12-03, before the small Stage 4 change to the backend's settings and app files) |
 | a real uvicorn process with a real WebSocket client, including a real restart | `pip install websockets`, then `python3 terminal/scripts/smoke_server.py` | 19 of 19 |
 | the real backend and the real `gt_bridge.py` as separate processes over real sockets, **with the MT5 test double behind the bridge**: time correction, candles in the database, unplugging and replugging the bridge, clean shutdown | `pip install -e "terminal/backend[dev,ws]"`, then `python3 terminal/scripts/smoke_market.py` | 21 of 21 |
+| dashboard unit and component tests, in jsdom against a pretend backend | `cd terminal/frontend && npm install && npm test` | 152 pass |
+| dashboard type check and production build | `npm run build` (in `terminal/frontend`) | pass |
+| the dashboard's API types match the backend's OpenAPI document | `python3 terminal/scripts/export_openapi.py --check` | up to date |
+| the licence notices shipped with the dashboard match the installed libraries | `python3 terminal/scripts/third_party_notices.py --check` | up to date |
+| 15 deliberate breakages of the dashboard (live modes made clickable, an old price kept after an error, the admin token sent when there is none, candles drawn under the wrong timeframe, the chart's TradingView logo switched off, ...) | `python3 terminal/scripts/mutation_check_frontend.py` (a few minutes) | the tests caught all 15 |
+| the real backend and the real `gt_bridge.py` (MT5 test double behind it) **driven by a real headless Chromium**: thirteen pages, live price and chart, the activity stream, the kill switch from the header, token gating, unplugging and replugging the bridge, reload | `pip install playwright && playwright install chromium`, `npm run build`, then `python3 terminal/scripts/smoke_dashboard.py <screenshot folder>` | 30 of 30 |
 
 The backend tests cover: settings validation; the persisted, append-only event log; every branch
 of the order guard (mode, venue, server flag, arming, account kind, approval, kill switch, fail
@@ -45,6 +54,20 @@ tick freshness and its events; candle completeness, idempotence, malformed and i
 health, the API and the background poller. **The MT5 side of all of this is a test double** that
 returns what the MetaTrader5 documentation says it returns (`backend/tests/fakemt5.py`). Passing
 proves the code follows that contract, not that it works against your terminal.
+
+The dashboard tests cover: every reply parser (real recorded replies parse; a reply of the wrong
+shape is an error and is never shown with a default); the HTTP layer (refusals, denials, an
+unreachable backend, the token header sent only when there is a token); the WebSocket client
+(resume from the last sequence number, duplicates, back-off, a silent link, a cursor reset, malformed
+messages); the pollers (old data cleared after an error, no overlapping calls, paused in a hidden
+tab); each page against the pretend backend (price and its freshness, "No live price", the kill
+switch, token gating, the live modes that cannot be selected, fetching history, switching
+timeframe, log filters, pause and resume); and guards on the dashboard's own source (it cannot arm
+live trading, never writes to browser storage, does not import the test doubles, and asks only for
+endpoints the backend declares). **The pretend backend, and a stand-in for the chart because jsdom
+has no canvas, are test doubles that live only in `frontend/tests/`.** The tests show that the pages
+behave correctly for the replies the backend is documented to send. Whether the real chart looks
+right is covered only by the real-browser run and by looking at screenshots.
 
 ## Safety defaults, enforced on the server
 
@@ -74,6 +97,31 @@ GT_ADMIN_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
 `http://127.0.0.1:8000/docs` shows the API. The first run creates `goldterm.db` (SQLite) in the
 current folder, which is git-ignored.
 
+### The dashboard
+
+```
+cd terminal/frontend
+npm install                 # once; see the note on Node below
+npm run build               # writes terminal/frontend/dist
+cd ../backend
+GT_FRONTEND_DIR=../frontend/dist GT_ADMIN_TOKEN="<your token>" \
+  python3 -m uvicorn goldterm.app:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/`. The API and the WebSocket keep their own addresses; everything else
+is the dashboard. If a zip of this folder already contains `terminal/frontend/dist`, Node is not
+needed: set `GT_FRONTEND_DIR` to it and start the backend.
+
+Node: the tests need Node 22.22.2 or newer (or 24.15 or newer, not 25); building alone also works on
+Node 20.19 or newer. The tests were run on Node 22.23.5 with npm 10.9.9.
+
+For development, run `npm run dev` in `terminal/frontend` and open `http://localhost:5173`: it
+proxies `/api` and `/ws` to `http://127.0.0.1:8000` (set `GT_BACKEND` to change that).
+`npm run gen:api` regenerates the API types from the backend after an endpoint changes.
+
+The admin token is typed into **Settings** and is kept in the page's memory only. Reloading the
+page forgets it. Engaging the kill switch needs no token; releasing it does.
+
 | setting | default | meaning |
 | --- | --- | --- |
 | `GT_DATABASE_URL` | `sqlite:///./goldterm.db` | database (PostgreSQL URL for Docker) |
@@ -84,7 +132,8 @@ current folder, which is git-ignored.
 | `GT_ARM_TTL_SECONDS` | `900` | how long an arming lasts |
 | `GT_ARM_CODE_TTL_SECONDS` | `120` | how long the one-time code is valid |
 | `GT_ARM_MAX_ATTEMPTS` | `5` | wrong codes before the challenge is destroyed |
-| `GT_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | browser origins allowed on the WebSocket |
+| `GT_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000` | browser origins allowed on the WebSocket (the dev server, and the backend serving the dashboard) |
+| `GT_FRONTEND_DIR` | none | a built dashboard folder (it must contain `index.html`). When set, the backend serves it at `/`. The API and the WebSocket win over it, and an unknown `/api/...` address is a 404, not the dashboard |
 | `GT_WS_HEARTBEAT_SECONDS` | `15` | idle heartbeat on `/ws/activity` |
 | `GT_LEGACY_ROOT` | repository root | where the audited `trader-*` scripts are |
 | `GT_BRIDGE_URL` | none | address of the MT5 bridge, for example `http://192.168.1.10:8765`. Without it (and the key) there is no market data and nothing is estimated |
@@ -125,12 +174,36 @@ Send the token as the `X-Admin-Token` header.
   exists. They have not been built or started.
 * **PostgreSQL.** Never exercised. All tests ran on SQLite. `docs/04` notes the one known
   difference (concurrent writers) and its planned fix.
-* **No AI and no front end** yet. Anything about them is design only.
-* **MT5 is verified only against a test double so far.** The bridge and the market data layer are
-  tested end to end with real processes and sockets, but the MetaTrader5 module behind the bridge
-  is a stand-in. Nothing has yet run against your terminal. `python gt_bridge.py --symbols
-  XAUUSD-VIP --check` on your laptop is the first real test, and I expect it may reveal
-  differences from the documentation.
+* **No AI yet.** Anything about the agent is design only.
+* **The dashboard shows only what Stages 2 and 3 provide.** Nine of its thirteen pages (AI agent,
+  Signals, Open positions, Macro, Strategy lab, Backtesting, Risk, Journal, Analytics) are
+  placeholders that say "Not available" and name the stage that builds them. They request nothing
+  from the backend. Performance figures, indicators, chart overlays and positions do not exist yet
+  and are not drawn.
+* **The dashboard has been checked only in headless Chromium at desktop width (1440 by 900)**,
+  against the MT5 test double behind the real bridge. You have not yet opened it on your real
+  setup. Other browsers, small screens and sessions left open for many hours are unchecked.
+* **MT5 is partly verified on real hardware.** On 2026-12-03 the bridge ran on your laptop against
+  `VTMarkets-Demo` and the backend on your Mac: connected, fresh real ticks, the broker clock
+  measured as +2 hours. Candle storage from the real terminal, unplugging the network, a market
+  close and a daylight-saving change have so far been exercised only against the test double
+  behind the bridge (`backend/tests/fakemt5.py`), which returns what the MetaTrader5 documentation
+  says it returns.
+* **Candles on the chart are closed candles only**, shown in your browser's time zone. History
+  fetched before the first live measurement of the broker's clock is drawn hollow, because its
+  times assume the clock has not changed (see "Broker time").
+* **DNS rebinding.** The backend does not check the `Host` header. While it runs, a hostile web
+  page that uses DNS rebinding could in principle make your browser read the unauthenticated
+  endpoints (prices, events, safety state) or engage the kill switch, which only stops trading. It
+  cannot read the account, change the mode or release the kill switch: those need the admin token.
+  A `Host` allowlist is not built. Keep the backend on `127.0.0.1` and do not browse untrusted
+  sites while it runs if this matters to you.
+* **No Content-Security-Policy or other security headers** are sent with the dashboard. The built
+  page loads only its own script and stylesheet: no fonts, scripts or images from other sites. The
+  admin token sits in the page's memory, so any script running in the dashboard's own origin could
+  read it. None is loaded.
+* **TradingView's attribution is a licence condition.** The chart's logo and the notice on the
+  Settings page must stay (`../NOTICE.md`). A test fails if the logo is switched off.
 * **Broker time.** MT5 reports the broker's server time as if it were UTC (about two hours ahead on
   your server in winter). The system measures the offset from live ticks and corrects it. History
   fetched before the first measurement is converted on the assumption that the broker's clock did
@@ -159,7 +232,8 @@ Send the token as the `X-Admin-Token` header.
 * **One test warning.** With the newest Starlette, pytest prints a deprecation notice about the
   `httpx` test client (it suggests `httpx2`). It does not affect any result. The suggested switch
   has not been tried.
-* **This is not investment advice.** Nothing here has been run against a broker or live data.
+* **This is not investment advice.** Nothing here has placed an order. Market data has been read
+  from one demo account.
 
 ## Market data quick start
 
@@ -169,12 +243,15 @@ Send the token as the `X-Admin-Token` header.
    `http://127.0.0.1:8000/api/market/status`, `/api/market/tick` and `/api/health`.
 3. After about 15 seconds the first ticks have confirmed the broker's clock and candles start to
    appear in `/api/market/candles?timeframe=M1`.
+4. Open the dashboard at `http://127.0.0.1:8000/` (set `GT_FRONTEND_DIR` as under "The dashboard").
 
 ## Needed from you (details in `docs/05-roadmap.md`)
 
-1. **Now (Stage 3 proof):** run `python gt_bridge.py --symbols XAUUSD-VIP --check` on the laptop and
-   send me the output; then run the bridge and the backend together and send me
-   `/api/market/status`, `/api/market/tick` and the last events from `/api/events?type_prefix=marketdata.`.
+1. **Now (Stage 4):** with the bridge running on the laptop, start the backend on the Mac with
+   `GT_FRONTEND_DIR` set and open `http://127.0.0.1:8000/`. Look at Overview, Live market, System
+   logs and Settings, and tell me what is wrong, confusing or missing (a screenshot of each helps).
+   Press **Engage kill switch** once, then release it in Settings with your admin token, to see it
+   work. Also tell me whether the chart shows real candles with the right times in your zone.
 2. Which macro data providers and API keys to use (Stage 6).
 3. An Anthropic API key and the model to use (Stage 7).
 4. Your risk numbers: risk per trade, daily and weekly loss, drawdown, open positions (Stage 9).

@@ -4,14 +4,14 @@ Twelve stages, in the order requested. A stage is **done** only when its backend
 against real inputs, its unit and integration tests pass, the documentation is updated and
 the result is reported. A stage that exists only as a user interface is not done.
 
-Status as of 2026-12-03:
+Status as of 2026-12-04:
 
 | stage | scope | status |
 | --- | --- | --- |
 | 1 | Repository audit and architecture | **done** (documents 01 to 05) |
 | 2 | Backend foundation and database | **done** (see `terminal/README.md` for what is verified) |
-| 3 | MT5 bridge and real market data | **built and tested against a test double; real-terminal proof pending** (needs the run on your laptop) |
-| 4 | Real-time dashboard | not started |
+| 3 | MT5 bridge and real market data | **built and tested; partly proven on your real demo account** (connection, fresh ticks and the broker clock seen working; candles from the real terminal and a real disconnect not yet seen) |
+| 4 | Real-time dashboard | **built and tested; not yet opened by you on your real setup** (four live pages, nine honest placeholders) |
 | 5 | Technical analysis and market structure | not started |
 | 6 | Macro intelligence | not started |
 | 7 | Claude agent integration | not started |
@@ -33,7 +33,7 @@ activity stream; safety kernel (modes, kill switch, live arming, order guard); p
 adapter and oracles; health endpoint that reports unconfigured parts honestly; layering test.
 Exit criteria: tests pass; restart keeps the kill switch; no fabricated data anywhere.
 
-### Stage 3. MT5 bridge and real market data (built; real-terminal proof pending)
+### Stage 3. MT5 bridge and real market data (built; partly proven on real hardware)
 Built: a read-only, signed, single-file Windows bridge (`mt5-bridge/gt_bridge.py`); the backend
 client that refuses any unsigned or forged reply; measurement of the broker's server-time offset
 from live ticks (confirmed by three distinct ticks, persisted, change detected); tick freshness
@@ -49,16 +49,50 @@ the database with correct timestamps; unplugging the network flips the state to 
 within the configured time. Tests use a clearly named test double for MT5 in test code only;
 production configuration has no mock mode.
 Status: the second half is verified end to end with real processes and sockets against the test
-double (`scripts/smoke_market.py`). The first half needs your laptop: `gt_bridge.py --check`,
-then the bridge and the backend running together on your demo account.
+double (`scripts/smoke_market.py`). The first half was run on your hardware on 2026-12-03 and
+shows this: `gt_bridge.py --check` passed against the real terminal (a demo account on
+`VTMarkets-Demo`, the `XAUUSD-VIP` specification, a real tick, three real M1 bars). The bridge on
+the laptop and the backend on the Mac then reported `connected`, returned a fresh real tick (about
+half a second old, spread 0.27) and measured the broker clock as +7200 s from live ticks, and
+`/api/health` listed only "execution: not built yet (Stage 10)" as a blocker.
+**Not yet seen on real hardware:** candles stored from the real terminal with correct timestamps,
+unplugging the network, a market close, a daylight-saving change. These are what remains of the
+exit criteria.
 
-### Stage 4. Real-time dashboard
-React, TypeScript, Tailwind, Lightweight Charts; the thirteen pages wired to real endpoints;
-WebSocket client with reconnect and gap repair from event sequence numbers; types generated
-from the backend's OpenAPI document. Pages whose backend does not exist yet show "not
-available", not sample data.
+### Stage 4. Real-time dashboard (built; not yet opened by you on your real setup)
+Built in `terminal/frontend` (Vite, React 19, TypeScript 5.9, Tailwind 4, Lightweight Charts 5):
+thirteen pages in the navigation. **Four are wired to real endpoints:** Overview; Live market
+(candlestick chart, price, broker clock, symbol, history fetch); System logs (filters, pause,
+expand, live from the WebSocket); Settings (admin token, mode, kill switch release, connections).
+**The other nine** (AI agent, Signals, Open positions, Macro, Strategy lab, Backtesting, Risk,
+Journal, Analytics) say "Not available", name the stage that builds them, ask the backend for
+nothing and show no sample data.
+The WebSocket client reconnects with `since=<last sequence number>`, so a gap is repaired from the
+stored log; it ignores repeats, treats a silent link as dead and handles a reset of the stream's
+position. Request bodies are typed from the backend's OpenAPI document (`npm run gen:api`;
+`scripts/export_openapi.py --check` fails when the saved copy is stale). Every reply is parsed at
+runtime: a reply of the wrong shape is an error that is shown, never a default value. The backend
+serves the built dashboard when `GT_FRONTEND_DIR` is set (`docs/04` section 12).
+Rules the code and tests hold to:
+* the dashboard cannot select, request or arm a live mode: the two live modes are shown disabled,
+  and the source contains no call to the arming endpoints (a test fails if one appears);
+* engaging the kill switch is one click and needs no token. Releasing it, changing the mode and
+  fetching history need the admin token, which is kept in the page's memory only and is sent only
+  as a header;
+* nothing is drawn that the backend did not send. With no live tick the page says "No live price"
+  and shows the last known tick labelled as such; a stale price is faded and labelled with its age;
+  the chart shows closed candles only, in the viewer's time zone, and candles whose clock offset
+  was assumed are drawn hollow;
+* state is re-read at once when a `safety.*` or `marketdata.*` event arrives, without waiting for
+  the next poll.
 Exit criteria: live candles and activity stream render from the running backend; `npm test` and
-type-check pass.
+type-check pass; pages with no backend say "not available". Met against the test double behind
+the real bridge: 152 tests, type-check, production build, 15 deliberate breakages caught, and a
+30-check run in a real headless browser against the real backend. **Not met until you open it on
+your real setup.**
+Not built, on purpose or for later: a `Host` header allowlist (DNS rebinding, see the README),
+security headers, indicators and chart overlays (Stage 5), checks of small screens and of browsers
+other than headless Chromium, and any dashboard-side way to arm live trading (Stage 12 decides).
 
 ### Stage 5. Technical analysis and market structure
 All listed indicators with formulas written down in `docs/indicators.md`; swing, BOS, CHoCH,
@@ -123,7 +157,8 @@ Exit criteria: a written drill checklist signed off by you.
 | --- | --- | --- |
 | ~~A Windows machine that can run MT5, and a VT Markets demo account~~ | Stage 3 | **done**: Windows 11 HP laptop, `VTMarkets-Demo`, Python 3.14 and the MetaTrader5 package work |
 | ~~The exact gold symbol name and the server time zone~~ | Stage 3 | **done**: `XAUUSD-VIP`. The zone is measured by the system (about UTC+2 in winter); your `--check` output confirms it |
-| **Run the bridge on the laptop and the backend on the Mac** (steps in `mt5-bridge/README.md`) and send back the `--check` output and `/api/market/status` | Stage 3 proof | the only way to verify the code against a real terminal |
+| ~~Run the bridge on the laptop and the backend on the Mac and send back the `--check` output and `/api/market/status`~~ | Stage 3 proof | **done** on 2026-12-03: connected, fresh ticks, broker clock measured |
+| **Open the dashboard on the Mac** (`terminal/README.md`, "The dashboard") with the bridge running, look at Overview, Live market, System logs and Settings, press the kill switch once and release it in Settings, and tell me what is wrong, confusing or missing | Stage 4 proof | the only way to see the dashboard on your real data, your time zone and your screen |
 | Macro data providers and API keys | Stage 6 | no provider is chosen yet; none will be invented |
 | Anthropic API key and model | Stage 7 | the agent calls the Claude API |
 | Your risk profile numbers (risk per trade, daily and weekly loss, drawdown, open positions) | Stage 9 | defaults will be conservative placeholders marked as such |
@@ -140,4 +175,5 @@ Exit criteria: a written drill checklist signed off by you.
 | LLM output could contain invented numbers | schema validation and "levels must come from candidates" rule |
 | Backtest overfitting | out-of-sample and walk-forward reporting; costs always on |
 | A bug could place unwanted orders | paper default, live arming, bridge hard limits, kill switch, ledger idempotency |
+| A web page you visit could reach the backend on `127.0.0.1` through DNS rebinding | the backend binds to loopback; everything that changes state, except engaging the kill switch, needs the admin token. A `Host` allowlist is planned and **not built** |
 | Docker cannot be run in the build environment | compose files are provided and marked **not executed here** |

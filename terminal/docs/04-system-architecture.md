@@ -19,7 +19,7 @@ design, labelled with the stage that builds it. Nothing here claims behaviour th
 
 | container | runs on | job | stage |
 | --- | --- | --- | --- |
-| `frontend` | browser on the Mac | thirteen-page dashboard (React, TypeScript, Tailwind, Lightweight Charts) | 4 |
+| `frontend` | browser on the Mac | thirteen-page dashboard (React, TypeScript, Tailwind, Lightweight Charts) | 4 (**built**: four live pages and nine "Not available" placeholders; the backend serves it when `GT_FRONTEND_DIR` is set; section 12) |
 | `backend` | Mac, native or Docker | modular monolith: API, WebSocket, analysis, agent, risk, execution | 2 (skeleton, safety kernel, events **built**) |
 | `postgres` | Docker | system of record | 2 (compose file written, **not run**) |
 | `redis` | Docker | tick cache and fan-out between processes | 3 (declared, off by default) |
@@ -46,6 +46,10 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
     scripts/smoke_server.py       drives a real uvicorn process over HTTP and WebSocket
     scripts/smoke_market.py       real backend + real bridge process, MT5 test double behind it
     scripts/fake_mt5_bridge.py    TEST HARNESS: the real bridge on top of the MT5 test double
+    scripts/smoke_dashboard.py    real backend + real bridge process + real headless Chromium
+    scripts/mutation_check_frontend.py  breaks the dashboard in 15 ways, expects the tests to fail
+    scripts/export_openapi.py     writes or checks the OpenAPI copy that the dashboard's types come from
+    scripts/third_party_notices.py  writes the licence notices shipped with the dashboard
     backend/
       pyproject.toml
       Dockerfile                  written, not run
@@ -69,7 +73,7 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
         backtest/                 replay, walk-forward, resampling                    stage 11
       tests/
     mt5-bridge/                   gt_bridge.py: read-only, single file                (built, stage 3)
-    frontend/                     React application                                   stage 4
+    frontend/                     React application                                   (built, stage 4)
 ```
 
 Import rules, enforced by `tests/test_layering.py` **(built)**:
@@ -289,7 +293,9 @@ reply is compared with the measured offset: if they disagree, a change is under 
 stored until it is confirmed.
 
 Sessions (Asia, London, New York) will be defined in UTC with their daylight-saving rules. The
-dashboard will show the user's own zone (Asia/Calcutta) next to UTC.
+dashboard (Stage 4) shows candle times and event times in the viewer's own browser time zone and
+names the zone in the chart header; UTC appears in the full record of an event (`ts`). Sessions
+are not drawn yet.
 
 ## 9. Security model
 
@@ -305,7 +311,7 @@ dashboard will show the user's own zone (Asia/Calcutta) next to UTC.
 | item | note |
 | --- | --- |
 | MetaTrader5 Python package | Windows only (confirmed: wheels exist for Python 3.12 to 3.14, version 5.0.6231). On the user's laptop with Python 3.14, `initialize()` succeeded on `VTMarkets-Demo` and a live `XAUUSD-VIP` tick was returned |
-| Lightweight Charts | licence requires attribution. Verify the exact terms in Stage 4 |
+| Lightweight Charts | terms read in Stage 4: Apache-2.0 plus a requirement to credit TradingView and link to its site on the page users see. Met by the chart's attribution logo and the About tile on the Settings page; the licence texts ship in `THIRD-PARTY-NOTICES.txt`; see `NOTICE.md`. A test fails if the logo is switched off |
 | PostgreSQL | not exercised yet (tests run on SQLite). Concurrent writers can expose event ids out of order. The fix is an advisory lock when staging events, to be added and tested when Postgres is first used |
 | Migrations | Stage 2 creates tables directly. Alembic arrives before the first schema change on real data |
 | Redis | declared in compose behind a profile. No code uses it yet |
@@ -347,4 +353,70 @@ the tick, and when due syncs candles (first a backfill, then the newest 120 bars
 
 Tick-by-tick storage is deliberately not done: only the latest tick is kept in memory. Stage 11
 will decide what tick history the backtester needs.
+
+## 12. Dashboard (Stage 4)
+
+```
+ Browser (React)                                   Backend (one process)
+ +------------------------------------------+     +-----------------------------------------+
+ | providers: Token > Activity > Live       | GET | /api/health   /api/safety               |
+ |  pollers: chained timeouts, paused in a  |---->| /api/market/status|tick|symbol|candles  |
+ |  hidden tab, data cleared after an error |     | /api/market/account   (admin token)     |
+ |  ActivityStream: reconnects with         |<===>| /ws/activity                            |
+ |  since=<last sequence number>            | WS  | /api/events                             |
+ | pages: Overview, Live market, System     |     | static files at /   (GT_FRONTEND_DIR)   |
+ |  logs, Settings, and nine "Not available"|     |                                         |
+ +------------------------------------------+     +-----------------------------------------+
+```
+
+Layers in `terminal/frontend/src`: `api/` (the one request function, runtime parsers, the list of
+endpoints, request types generated from the OpenAPI document), `lib/` (pure helpers: formatting,
+event merge and filter, the plan for updating the chart, the stream client), `state/` (providers
+and the poller), `components/`, `pages/`.
+
+What each part asks the backend for:
+
+| part | asks for | refresh |
+| --- | --- | --- |
+| every page (top bar, kill switch) | `GET /api/health`, `/api/safety`, `/api/market/status`, `/api/market/tick`; `GET /api/events` once (newest 300), then `WS /ws/activity?since=<last_seq>` | health 5 s, safety 4 s, status 4 s, tick 1.5 s. Also at once when a `safety.*` or `marketdata.*` event arrives |
+| kill switch button | `POST /api/safety/kill-switch/engage`, no token | on click |
+| Overview | `GET /api/market/account` with the admin token, only after a token has been entered | 10 s |
+| Live market | `GET /api/market/candles?timeframe=&limit=600`, `GET /api/market/symbol`; `POST /api/market/candles/sync` with the token (a button) | candles 5 s, symbol 60 s |
+| System logs | nothing of its own: it shows the list that the stream keeps (newest 1000) | live |
+| Settings | `POST /api/safety/mode` and `POST /api/safety/kill-switch/release` with the token (buttons) | on click |
+| the nine pages with no backend yet | nothing | none |
+
+A test walks all thirteen pages and fails if the dashboard asks for an address that is not an
+operation in the backend's OpenAPI document, or changes anything on the server merely by looking.
+
+How data is shown (each rule has a test):
+
+* A reply is checked against the shape the dashboard expects. A reply of the wrong shape is shown
+  as an error and the previous value is dropped. A field the backend does not report is shown as
+  "Not reported" or "Not available", never as zero.
+* A poll that fails clears its data. The candle chart is the one exception: it keeps its last
+  candles beside the error, because stored candles are still true history.
+* Price: when there is no tick the page says "No live price", gives the reason, and shows the last
+  known tick only when it is labelled as such with its age. A tick that is not `fresh` fades and
+  says how old it is. The bid line on the chart is dashed; when the tick is not usable it is grey
+  and labelled "Bid, not live".
+* Candles: closed candles only, as the backend stores them, drawn in the viewer's time zone.
+  Candles whose `offset_basis` is `assumed` are drawn hollow, and the footer says how many and why.
+* Activity: the newest 300 events are loaded, then the stream is opened at `since=<last_seq>`.
+  Events already seen are dropped. After a drop the client reconnects (waiting 1 s, then 2, 4, 8,
+  at most 15) and asks again from the last number it saw. 45 s of silence counts as a dead link.
+  A `cursor_reset` clears the list and reloads the history.
+* Controls: the two live modes are shown disabled and have no handler; the other modes need the
+  token; engaging the kill switch needs none; there is no control that arms live trading.
+
+Browser-side security: the admin token is held in React state only (no storage, no cookie, not in
+the address) and is sent only in the `X-Admin-Token` header. Nothing in the dashboard writes to
+browser storage (a test reads the source). The built page loads only its own script and
+stylesheet. **Not done:** a `Host` header allowlist on the backend against DNS rebinding, and a
+Content-Security-Policy header.
+
+Serving: with `GT_FRONTEND_DIR` set, the backend mounts that folder at `/` after every API and
+WebSocket route, so those win. An unknown `/api/...` address is a 404 and not the page, and path
+traversal is refused. Without the setting nothing is served; `npm run dev` proxies `/api` and `/ws`
+to the backend instead.
 

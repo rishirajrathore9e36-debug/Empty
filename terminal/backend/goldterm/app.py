@@ -12,6 +12,7 @@ from typing import Callable, Optional
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from . import __version__
@@ -94,5 +95,9 @@ def create_app(settings: Optional[Settings] = None, *, clock: Optional[Callable[
     @app.exception_handler(MarketDataError)
     async def _market_error(_request: Request, exc: MarketDataError) -> JSONResponse:
         return JSONResponse(status_code=503, content={"state": exc.state, "detail": exc.detail})
+
+    if settings.frontend_dir is not None:
+        # Mounted last so every API and WebSocket route above wins. The dashboard is plain static files.
+        app.mount("/", StaticFiles(directory=str(settings.frontend_dir), html=True), name="dashboard")
 
     return app

@@ -15,7 +15,9 @@ from urllib.parse import urlsplit
 from .safety.modes import LIVE_CAPABLE, Mode, parse_mode
 
 MIN_ADMIN_TOKEN_LENGTH = 16
-DEFAULT_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
+# 5173 is the Vite dev server. 8000 is the backend itself, which serves the built dashboard when
+# GT_FRONTEND_DIR is set. A page from any other origin cannot read the activity stream.
+DEFAULT_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8000", "http://127.0.0.1:8000")
 
 MIN_BRIDGE_KEY_LENGTH = 32
 TIMEFRAMES = ("M1", "M5", "M15", "M30", "H1", "H4", "D1")
@@ -64,6 +66,8 @@ class Settings:
     allowed_origins: Tuple[str, ...] = DEFAULT_ORIGINS
     ws_heartbeat_seconds: float = 15.0
     legacy_root: Optional[Path] = None
+    # Folder with the built dashboard (index.html). None: the backend serves the API only.
+    frontend_dir: Optional[Path] = None
     # --- market data (Stage 3). Both bridge settings are needed together; with neither, the market
     # data layer reports "not_configured" and nothing is shown or estimated.
     bridge_url: Optional[str] = None
@@ -90,6 +94,9 @@ class Settings:
             raise ConfigError("GT_ARM_MAX_ATTEMPTS must be between 1 and 20")
         if not 0.05 <= self.ws_heartbeat_seconds <= 300:
             raise ConfigError("GT_WS_HEARTBEAT_SECONDS must be between 0.05 and 300")
+        if self.frontend_dir is not None and not (self.frontend_dir / "index.html").is_file():
+            raise ConfigError("GT_FRONTEND_DIR must be a folder that contains index.html "
+                              "(build it with: npm run build, in terminal/frontend)")
         self._check_market()
         for origin in self.allowed_origins:
             if not origin.startswith(("http://", "https://")) or origin.endswith("/"):
@@ -135,6 +142,7 @@ class Settings:
         raw_origins = (env.get("GT_ALLOWED_ORIGINS") or "").strip()
         origins = tuple(o.strip() for o in raw_origins.split(",") if o.strip()) if raw_origins else d.allowed_origins
         raw_legacy = (env.get("GT_LEGACY_ROOT") or "").strip()
+        raw_frontend = (env.get("GT_FRONTEND_DIR") or "").strip()
         raw_tfs = (env.get("GT_CANDLE_TIMEFRAMES") or "").strip()
         timeframes = tuple(t.strip().upper() for t in raw_tfs.split(",") if t.strip()) if raw_tfs else d.candle_timeframes
         return cls(
@@ -149,6 +157,7 @@ class Settings:
             allowed_origins=origins,
             ws_heartbeat_seconds=_number(env, "GT_WS_HEARTBEAT_SECONDS", d.ws_heartbeat_seconds, float),
             legacy_root=Path(raw_legacy) if raw_legacy else None,
+            frontend_dir=Path(raw_frontend).expanduser().resolve() if raw_frontend else None,
             bridge_url=(env.get("GT_BRIDGE_URL") or "").strip() or None,
             bridge_key=(env.get("GT_BRIDGE_READ_KEY") or "").strip() or None,
             symbol=(env.get("GT_SYMBOL") or d.symbol).strip(),
