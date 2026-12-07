@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from . import __version__
-from .api import events, health, market, safety, ws
+from .api import analysis, events, health, market, safety, ws
 from .config import Settings
 from .core import Core, build_core
 from .marketdata.errors import MarketDataError
@@ -85,6 +85,7 @@ def create_app(settings: Optional[Settings] = None, *, clock: Optional[Callable[
     app.include_router(health.router)
     app.include_router(events.router)
     app.include_router(market.router)
+    app.include_router(analysis.router)
     app.include_router(safety.router)
     app.include_router(ws.router)
 

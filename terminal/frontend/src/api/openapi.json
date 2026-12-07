@@ -136,6 +136,112 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/analysis/mtf": {
+      "get": {
+        "description": "The confluence report across timeframes: one bias per timeframe from one vote per family of indicators,\nthe weighted overall view, the conflicts between timeframes, the M15 sweep with its M5 confirmation, and the\nprevious day and week levels. The weights come from GT_MTF_WEIGHTS.",
+        "operationId": "multi_timeframe_api_analysis_mtf_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Multi Timeframe",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/api/analysis/{timeframe}": {
+      "get": {
+        "description": "Every indicator, the market structure and the volatility regime as they stood at the close of the newest\nstored candle of this timeframe. A value that cannot be computed yet is null.",
+        "operationId": "one_timeframe_api_analysis__timeframe__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "timeframe",
+            "required": true,
+            "schema": {
+              "enum": [
+                "M1",
+                "M5",
+                "M15",
+                "M30",
+                "H1",
+                "H4",
+                "D1"
+              ],
+              "title": "Timeframe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One Timeframe",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
     "/api/events": {
       "get": {
         "description": "With `since`, events after that sequence number, oldest first. Without it, the newest `limit`.",

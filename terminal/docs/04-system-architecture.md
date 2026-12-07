@@ -20,7 +20,7 @@ design, labelled with the stage that builds it. Nothing here claims behaviour th
 | container | runs on | job | stage |
 | --- | --- | --- | --- |
 | `frontend` | browser on the Mac | thirteen-page dashboard (React, TypeScript, Tailwind, Lightweight Charts) | 4 (**built**: four live pages and nine "Not available" placeholders; the backend serves it when `GT_FRONTEND_DIR` is set; section 12) |
-| `backend` | Mac, native or Docker | modular monolith: API, WebSocket, analysis, agent, risk, execution | 2 (skeleton, safety kernel, events **built**) |
+| `backend` | Mac, native or Docker | modular monolith: API, WebSocket, analysis, agent, risk, execution | 2 (skeleton, safety kernel, events **built**), 3 (market data **built**), 5 (analysis **built**, section 13) |
 | `postgres` | Docker | system of record | 2 (compose file written, **not run**) |
 | `redis` | Docker | tick cache and fan-out between processes | 3 (declared, off by default) |
 | `mt5-bridge` | Windows PC or VM on the LAN | the only process holding an MT5 session; narrow signed API; its own hard limits | 3 |
@@ -40,9 +40,10 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
     README.md
     .env.example
     docker-compose.yml            written, not run
-    docs/                         01 to 05 (this audit and plan)
+    docs/                         01 to 05 (this audit and plan), indicators.md (Stage 5 formulas)
     scripts/pin_legacy.py         records or checks SHA-256 pins of the audited legacy scripts
     scripts/mutation_check.py     breaks each safeguard in a scratch copy, expects the tests to fail
+    scripts/mutation_check_analysis.py  does the same to the Stage 5 formulas and rules
     scripts/smoke_server.py       drives a real uvicorn process over HTTP and WebSocket
     scripts/smoke_market.py       real backend + real bridge process, MT5 test double behind it
     scripts/fake_mt5_bridge.py    TEST HARNESS: the real bridge on top of the MT5 test double
@@ -62,9 +63,9 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
         events/                   persisted event bus                                 (built)
         safety/                   modes, kill switch, live arming, order guard        (built)
         legacy/                   pinned loader, oracles over the old scripts         (built)
-        api/                      health, events, safety, market, WebSocket           (built)
+        api/                      health, events, safety, market, analysis, WebSocket (built)
         marketdata/               bridge client, server clock, freshness, candles     (built, stage 3)
-        analysis/                 indicators, structure, multi-timeframe              stage 5
+        analysis/                 indicators, structure, regime, levels, multi-timeframe (built, stage 5)
         macro/                    providers, calendar, bias                           stage 6
         agent/                    tools, workflow, proposal schema                    stage 7
         strategies/               ten strategy plugins                                stage 8
@@ -80,7 +81,10 @@ Import rules, enforced by `tests/test_layering.py` **(built)**:
 `agent` may not import `execution`, `safety`, `risk`, `api`, `db`, `legacy`. `risk` may not import
 `agent` or `execution`. `safety`, `events`, `db` and `legacy` sit at the bottom and may not import
 anything above them (`safety` may use `db` and `events`). Nothing outside `legacy/loader.py` may use
-`exec`, `eval`, `compile`, `__import__`, `importlib` or edit `sys.path`.
+`exec`, `eval`, `compile`, `__import__`, `importlib` or edit `sys.path`. `analysis` imports nothing from the
+rest of the terminal and, besides its own modules, only `math`, `dataclasses`, `typing` and `__future__`: it cannot reach a
+database, the clock, a file, the network, a setting or a random number. The agent may read analysis results;
+analysis may not read the agent.
 
 ## 4. Data flow
 
@@ -420,3 +424,56 @@ WebSocket route, so those win. An unknown `/api/...` address is a 404 and not th
 traversal is refused. Without the setting nothing is served; `npm run dev` proxies `/api` and `/ws`
 to the backend instead.
 
+## 13. Technical analysis (Stage 5)
+
+```
+ stored candles (stage 3)          goldterm.analysis (pure)                          API (read only)
+ +--------------------------+     +--------------------------------------------+    +-------------------------+
+ | core.market.read_candles |---->| bars: validated, oldest first              |    | GET /api/analysis/{tf}  |
+ | one timeframe, newest    |     | indicators -> structure -> regime -> levels|--->| GET /api/analysis/mtf   |
+ | `limit` bars             |     | mtf: votes, weights, conflicts, setup      |    | no token, no side effect|
+ +--------------------------+     +--------------------------------------------+    +-------------------------+
+```
+
+The package is arithmetic on bars it is handed. A test reads its source and fails if it imports anything
+but `math`, `dataclasses`, `typing`, `__future__` and its own modules, or uses the names `open`, `eval`, `exec`,
+`compile` or `__import__`.
+Every number can be recomputed from the OHLC plus the parameters, and the API echoes the parameters with every
+answer (`analysis.parameters` for one timeframe, `analysis_parameters` for the multi-timeframe report). Formulas, conventions, parameters and limits: `docs/indicators.md`.
+
+| endpoint | answers |
+| --- | --- |
+| `GET /api/analysis/{timeframe}?limit=` (1 to 5000, default 500) | every indicator, the structure and the volatility regime as they stood at the close of the newest stored candle of that timeframe. `status` is `ok` or `insufficient_data` |
+| `GET /api/analysis/mtf?limit=` | one bias per timeframe, the weighted overall view, conflicts between timeframes, the M15 sweep with its M5 confirmation, the previous day and week levels, and fixed-template assessment text |
+
+Both are read only and need no token, like the other read endpoints. `GT_MTF_WEIGHTS` sets how much each
+timeframe counts (default D1 0.30, H4 0.25, H1 0.20, M15 0.15, M5 0.10).
+
+What it does when data is missing or wrong (never a guess):
+
+* A value that needs more bars than exist is `null`. Nothing is filled in.
+* No stored candles for a timeframe: `status: insufficient_data` with a warning, and `analysis: null`.
+* Stored candles that fail validation (a bar outside its own range, times out of order, a negative volume) are
+  refused with HTTP 503 `{"state": "invalid_candles", ...}`. They are not repaired.
+* Candles stored with an `assumed` broker offset are counted in `assumed_offset_bars` and named in `warnings`.
+
+No look-ahead: every structural event carries the index of the bar at which it first became known (a swing at
+bar i is known at bar i + `swing_strength`, a fair value gap when its third candle closes, a break at its closing
+candle, a failed breakout at the bar that fails it), and `Analysis.at(t)` reports only what was known at t. Three
+tests hold this: garbage written over every bar after t changes nothing at or before t; analysing a prefix of
+the series gives the same answer as the full series read at that bar; and deliberately leaky versions of the
+code are caught by the same tests.
+
+The multi-timeframe report follows the roles D1 direction, H4 major structure, H1 intraday bias, M15 setup and
+M5 entry confirmation. Indicators that move together are not counted as separate confirmations: each
+timeframe gets one vote per family (trend, momentum, structure), and the members of a family must agree for the
+family to vote. Bollinger, ATR, ADX and VWAP describe conditions and never vote. Each conflict names the
+higher and the lower timeframe with their biases. A setup is the latest M15 liquidity sweep within 12 bars,
+confirmed by an M5 structure break
+in the same direction whose candle opens at or after the sweep candle's close. The assessment is picked from
+nine fixed templates, so it can only say what the numbers say.
+
+Nothing here approves, sizes or sends an order, and the layering test gives `analysis` no import path to
+the risk engine, the execution side, the safety kernel or the AI side. The risk engine (Stage 9) is not built
+yet. **Not built:** chart overlays and a dashboard page for this data (the dashboard's Stage 5
+placeholders still say "Not available"), and a run over a long history of real broker candles.

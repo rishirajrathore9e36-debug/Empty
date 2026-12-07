@@ -17,25 +17,27 @@ price, a figure or a candle that the backend did not send.
 | 2 | backend foundation: database, event log, WebSocket, safety kernel, pinned legacy adapter | done and tested |
 | 3 | read-only MT5 bridge, real ticks and candles, broker-clock correction, freshness, disconnect detection | built and tested. **Partly proven on your real VT Markets demo account (2026-12-03):** the bridge on your laptop and the backend on your Mac gave a connected state, fresh real ticks and a measured broker-clock offset of +2 hours. Not yet seen on real hardware: candles stored from the real terminal, unplugging the network, a market close |
 | 4 | real-time dashboard: overview, live market with a candlestick chart, system logs, settings; nine more pages that say "Not available" until their stage | built and tested (below). **Not yet opened by you on your real setup** |
-| 5 to 12 | technical analysis, macro, Claude agent, strategies, independent risk, paper execution, backtesting, live execution | not started |
+| 5 | technical analysis and market structure: EMA, RSI, MACD, ATR, Bollinger, Stochastic, ADX, VWAP; swings, BOS, CHoCH, fair value gaps, order blocks, liquidity sweeps, premium and discount, previous day and week levels; a multi-timeframe report; two read-only endpoints | built and tested (below). **Not yet run on real candles from your terminal, and no chart overlays or dashboard page for it yet** |
+| 6 to 12 | macro, Claude agent, strategies, independent risk, paper execution, backtesting, live execution | not started |
 
 Start with `docs/05-roadmap.md`: it lists the stages and what is needed from you next.
 
-## What was verified (2026-12-04, unless a row says otherwise)
+## What was verified (2026-12-07, unless a row says otherwise)
 
 | check | how to re-run | result |
 | --- | --- | --- |
 | the original 315 tests, including the repo-wide no-em-dash rule | `python3 -m unittest discover -s tests` (repo root) | pass |
-| backend tests | `cd terminal/backend && python3 -m pytest` | 388 pass |
+| backend tests | `cd terminal/backend && python3 -m pytest` | 746 pass (388 before Stage 5, 358 added by it) |
 | legacy scripts are the audited bytes | `python3 terminal/scripts/pin_legacy.py --check` | all 11 match |
-| 52 deliberate breakages of safeguards (kill switch ignored, token not compared, live mode selectable without the server flag, broker time not corrected to UTC, a forming candle stored, an unsigned bridge reply accepted, the bridge answering POST or skipping its signature check, ...) | `python3 terminal/scripts/mutation_check.py` (about 7 minutes; `--shard=I/N` runs parts side by side) | the suite caught all 52 (run 2026-12-03, before the small Stage 4 change to the backend's settings and app files) |
+| 52 deliberate breakages of safeguards (kill switch ignored, token not compared, live mode selectable without the server flag, broker time not corrected to UTC, a forming candle stored, an unsigned bridge reply accepted, the bridge answering POST or skipping its signature check, ...) | `python3 terminal/scripts/mutation_check.py` (about 25 minutes now that the suite is larger, with two `--shard=I/2` parts side by side) | the suite caught all 52 (re-run 2026-12-07, after the Stage 4 and Stage 5 changes to the backend's settings and app files) |
+| 273 deliberate breakages of the technical analysis: a wrong smoothing constant, a close read where a wick is needed, a value taken from a later bar, a flipped sign, a boundary moved by one; plus 7 files that read the clock, use random numbers, open files or import the database, safety, risk or order code | `python3 terminal/scripts/mutation_check_analysis.py` (several minutes; `--shard=I/N` runs parts side by side) | the tests caught all 273 |
 | a real uvicorn process with a real WebSocket client, including a real restart | `pip install websockets`, then `python3 terminal/scripts/smoke_server.py` | 19 of 19 |
 | the real backend and the real `gt_bridge.py` as separate processes over real sockets, **with the MT5 test double behind the bridge**: time correction, candles in the database, unplugging and replugging the bridge, clean shutdown | `pip install -e "terminal/backend[dev,ws]"`, then `python3 terminal/scripts/smoke_market.py` | 21 of 21 |
 | dashboard unit and component tests, in jsdom against a pretend backend | `cd terminal/frontend && npm install && npm test` | 152 pass |
 | dashboard type check and production build | `npm run build` (in `terminal/frontend`) | pass |
 | the dashboard's API types match the backend's OpenAPI document | `python3 terminal/scripts/export_openapi.py --check` | up to date |
 | the licence notices shipped with the dashboard match the installed libraries | `python3 terminal/scripts/third_party_notices.py --check` | up to date |
-| 15 deliberate breakages of the dashboard (live modes made clickable, an old price kept after an error, the admin token sent when there is none, candles drawn under the wrong timeframe, the chart's TradingView logo switched off, ...) | `python3 terminal/scripts/mutation_check_frontend.py` (a few minutes) | the tests caught all 15 |
+| 15 deliberate breakages of the dashboard (live modes made clickable, an old price kept after an error, the admin token sent when there is none, candles drawn under the wrong timeframe, the chart's TradingView logo switched off, ...) | `python3 terminal/scripts/mutation_check_frontend.py` (a few minutes) | the tests caught all 15 (run 2026-12-04; the dashboard's own source has not changed since, only its generated API types) |
 | the real backend and the real `gt_bridge.py` (MT5 test double behind it) **driven by a real headless Chromium**: thirteen pages, live price and chart, the activity stream, the kill switch from the header, token gating, unplugging and replugging the bridge, reload | `pip install playwright && playwright install chromium`, `npm run build`, then `python3 terminal/scripts/smoke_dashboard.py <screenshot folder>` | 30 of 30 |
 
 The backend tests cover: settings validation; the persisted, append-only event log; every branch
@@ -68,6 +70,20 @@ endpoints the backend declares). **The pretend backend, and a stand-in for the c
 has no canvas, are test doubles that live only in `frontend/tests/`.** The tests show that the pages
 behave correctly for the replies the backend is documented to send. Whether the real chart looks
 right is covered only by the real-browser run and by looking at screenshots.
+
+Stage 5 adds 358 backend tests. Every indicator is checked against values worked out by hand
+(ADX against a plain re-implementation in exact fractions, Bollinger against numpy, RSI and ATR
+against the legacy scripts). The structure rules (swings, breaks, order blocks, fair value gaps,
+sweeps, equal levels, premium and discount, previous day and week levels) are checked on small
+price paths drawn in the tests, with mirrored and rescaled paths required to give mirrored and
+unchanged answers. The look-ahead tests overwrite every bar after a chosen bar with garbage and
+require identical output at and before it, compare a prefix of a series with the full series, and
+fail on deliberately leaky versions of the code. Further tests cover the multi-timeframe votes,
+weights, conflicts and setup, both endpoints (including missing and invalid candles), the
+`GT_MTF_WEIGHTS` setting, and the rule that the package imports nothing from the rest of the
+terminal. **None of these tests uses real broker candles.** The price paths are written in the
+tests, so they show that the code follows its written definitions (`docs/indicators.md`), not that
+those definitions match how you read your chart.
 
 ## Safety defaults, enforced on the server
 
@@ -146,6 +162,7 @@ page forgets it. Engaging the kill switch needs no token; releasing it does.
 | `GT_CANDLE_SYNC_SECONDS` | `60` | how often the poller refreshes candles. `0` switches automatic syncing off |
 | `GT_CANDLE_TIMEFRAMES` | `M1,M5,M15,H1,H4,D1` | which timeframes to keep (M30 is also allowed) |
 | `GT_CANDLE_BACKFILL` | `1000` | candles fetched the first time each timeframe is synced (1 to 5000) |
+| `GT_MTF_WEIGHTS` | empty, which means `D1:0.30,H4:0.25,H1:0.20,M15:0.15,M5:0.10` | how much each timeframe counts in the multi-timeframe report. Only the ratio matters, and a timeframe you leave out does not count |
 
 | endpoint | token | what it does |
 | --- | --- | --- |
@@ -165,6 +182,8 @@ page forgets it. Engaging the kill switch needs no token; releasing it does.
 | `GET /api/market/account` | yes | balance, equity, margin (login masked) |
 | `GET /api/market/candles?timeframe=&limit=` | no | stored candles, oldest first, each with its `offset_basis` |
 | `POST /api/market/candles/sync` | yes | fetch and store candles now: `{"timeframe": "M1", "count": 500}` |
+| `GET /api/analysis/{timeframe}?limit=` | no | every indicator, the market structure and the volatility regime as of the close of the newest stored candle (`limit` 1 to 5000, default 500). A value that needs more candles than exist is `null`; no candles gives `insufficient_data`; stored candles that fail validation give a 503 |
+| `GET /api/analysis/mtf?limit=` | no | one bias per timeframe, the weighted overall view, conflicts between timeframes, the M15 sweep with its M5 confirmation, previous day and week levels |
 
 Send the token as the `X-Admin-Token` header.
 
@@ -175,11 +194,27 @@ Send the token as the `X-Admin-Token` header.
 * **PostgreSQL.** Never exercised. All tests ran on SQLite. `docs/04` notes the one known
   difference (concurrent writers) and its planned fix.
 * **No AI yet.** Anything about the agent is design only.
+* **The technical analysis has not been run on real candles from your terminal.** Every test uses
+  price paths written into the tests. The formulas match their written definitions
+  (`docs/indicators.md`); whether they match how you read your chart is for you to compare (see
+  "Needed from you").
+* **The structure rules are mechanical conventions.** Swings, BOS, CHoCH, order blocks, fair value
+  gaps, liquidity sweeps and premium and discount have no single standard definition; other
+  platforms and other traders draw them differently. They report what prices did. They do not say
+  why, they do not predict, and nothing here is a signal.
+* **VWAP uses tick volume** (price changes the broker saw, not traded contracts), restarts each
+  UTC day, and is reported only on timeframes of one hour or less. It is an approximation.
+* **Previous day and week levels near a broker clock change.** The broker's day is read from each
+  daily candle's own open time. For the first trading day after the broker moves its clock, the
+  report can read the day one day off within an hour of server midnight (details and a pinning
+  test: `docs/indicators.md`, "Known limits"). Not yet seen on real data.
+* **numpy is a development dependency only.** It is used by the tests as a cross-check. The
+  analysis package itself imports only the standard library.
 * **The dashboard shows only what Stages 2 and 3 provide.** Nine of its thirteen pages (AI agent,
   Signals, Open positions, Macro, Strategy lab, Backtesting, Risk, Journal, Analytics) are
   placeholders that say "Not available" and name the stage that builds them. They request nothing
-  from the backend. Performance figures, indicators, chart overlays and positions do not exist yet
-  and are not drawn.
+  from the backend. Performance figures and positions do not exist yet and are not drawn. The Stage 5
+  indicators exist in the backend, but the dashboard does not draw them or any chart overlay yet.
 * **The dashboard has been checked only in headless Chromium at desktop width (1440 by 900)**,
   against the MT5 test double behind the real bridge. You have not yet opened it on your real
   setup. Other browsers, small screens and sessions left open for many hours are unchecked.
@@ -245,6 +280,22 @@ Send the token as the `X-Admin-Token` header.
    appear in `/api/market/candles?timeframe=M1`.
 4. Open the dashboard at `http://127.0.0.1:8000/` (set `GT_FRONTEND_DIR` as under "The dashboard").
 
+## Technical analysis quick start
+
+With the bridge running and candles stored (see "Market data quick start"), open these on the Mac:
+
+* `http://127.0.0.1:8000/api/analysis/H1`: every indicator, the market structure and the
+  volatility regime as of the close of the newest stored H1 candle. Any value that needs more
+  candles than are stored is `null`.
+* `http://127.0.0.1:8000/api/analysis/mtf`: one bias per timeframe (D1, H4, H1, M15, M5), the
+  weighted overall view, conflicts between timeframes, the M15 sweep with its M5 confirmation and
+  the previous day and week levels.
+
+`?limit=` sets how many of the newest candles to analyse (1 to 5000, default 500). With no stored
+candles the single-timeframe answer says `"status": "insufficient_data"`, and the multi-timeframe
+report says `insufficient_data` for the bias and lists the missing timeframes in `warnings`.
+Nothing is guessed. The formulas are in `docs/indicators.md`.
+
 ## Needed from you (details in `docs/05-roadmap.md`)
 
 1. **Now (Stage 4):** with the bridge running on the laptop, start the backend on the Mac with
@@ -252,7 +303,10 @@ Send the token as the `X-Admin-Token` header.
    logs and Settings, and tell me what is wrong, confusing or missing (a screenshot of each helps).
    Press **Engage kill switch** once, then release it in Settings with your admin token, to see it
    work. Also tell me whether the chart shows real candles with the right times in your zone.
-2. Which macro data providers and API keys to use (Stage 6).
-3. An Anthropic API key and the model to use (Stage 7).
-4. Your risk numbers: risk per trade, daily and weekly loss, drawdown, open positions (Stage 9).
-5. Whether PostgreSQL in Docker is acceptable on your Mac, or SQLite is enough for now.
+2. **Stage 5, once the backend has stored real candles:** open `/api/analysis/H1` and
+   `/api/analysis/mtf` and compare a few numbers with your own chart (RSI, an EMA, the last swing
+   high and low, the M15 sweep). Tell me which ones do not match what you see.
+3. Which macro data providers and API keys to use (Stage 6).
+4. An Anthropic API key and the model to use (Stage 7).
+5. Your risk numbers: risk per trade, daily and weekly loss, drawdown, open positions (Stage 9).
+6. Whether PostgreSQL in Docker is acceptable on your Mac, or SQLite is enough for now.

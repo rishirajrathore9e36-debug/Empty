@@ -4,6 +4,49 @@
  */
 
 export interface paths {
+    "/api/analysis/mtf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Multi Timeframe
+         * @description The confluence report across timeframes: one bias per timeframe from one vote per family of indicators,
+         *     the weighted overall view, the conflicts between timeframes, the M15 sweep with its M5 confirmation, and the
+         *     previous day and week levels. The weights come from GT_MTF_WEIGHTS.
+         */
+        get: operations["multi_timeframe_api_analysis_mtf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analysis/{timeframe}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One Timeframe
+         * @description Every indicator, the market structure and the volatility regime as they stood at the close of the newest
+         *     stored candle of this timeframe. A value that cannot be computed yet is null.
+         */
+        get: operations["one_timeframe_api_analysis__timeframe__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -324,6 +367,70 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    multi_timeframe_api_analysis_mtf_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    one_timeframe_api_analysis__timeframe__get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                timeframe: "M1" | "M5" | "M15" | "M30" | "H1" | "H4" | "D1";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_events_api_events_get: {
         parameters: {
             query?: {

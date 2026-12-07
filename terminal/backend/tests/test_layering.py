@@ -25,6 +25,11 @@ RULES = {
     # market data reads prices and stores candles: it knows nothing of orders, risk, safety, the AI or the web layer
     "goldterm.marketdata": ["goldterm.agent", "goldterm.execution", "goldterm.risk", "goldterm.safety",
                             "goldterm.api", "goldterm.app", "goldterm.core", "goldterm.legacy"],
+    # analysis is arithmetic on bars it is handed: no database, feed, clock, settings, web layer, AI or order side.
+    # It cannot fetch a price or send anything, so what it reports can only come from the OHLC it was given.
+    "goldterm.analysis": ["goldterm.agent", "goldterm.execution", "goldterm.risk", "goldterm.safety", "goldterm.api",
+                          "goldterm.app", "goldterm.core", "goldterm.legacy", "goldterm.db", "goldterm.events",
+                          "goldterm.marketdata", "goldterm.config", "goldterm.timeutil"],
 }
 DYNAMIC_CALLS = {"exec", "eval", "__import__", "compile"}
 LOADER = "legacy/loader.py"
@@ -173,3 +178,27 @@ def test_the_layering_rule_for_market_data_is_enforced(tmp_path):
     (pkg / "marketdata" / "bad.py").write_text("from ..execution import place\n")
     found = scan(pkg, "fake", {"fake.marketdata": ["fake.execution"]})
     assert any("fake.marketdata.bad imports" in p for p in found)
+
+
+def test_the_layering_rule_for_analysis_is_enforced_with_the_real_rules(tmp_path):
+    pkg = tmp_path / "goldterm"
+    names = ("analysis", "marketdata", "db", "execution", "agent")
+    for d in names:
+        (pkg / d).mkdir(parents=True)
+        (pkg / d / "__init__.py").write_text("")
+    (pkg / "__init__.py").write_text("")
+    (pkg / "config.py").write_text("")
+    (pkg / "analysis" / "fine.py").write_text("import math\nfrom . import fine\n")
+    (pkg / "analysis" / "feed.py").write_text("from goldterm.marketdata import read\n")
+    (pkg / "analysis" / "store.py").write_text("from ..db import session\n")
+    (pkg / "analysis" / "settings.py").write_text("from .. import config\n")
+    (pkg / "analysis" / "orders.py").write_text("import goldterm.execution\n")
+    found = scan(pkg, "goldterm", RULES)
+    for module in ("feed", "store", "settings", "orders"):
+        assert any("goldterm.analysis.%s imports" % module in p for p in found), module
+    assert not any("analysis.fine" in p for p in found)
+
+
+def test_the_ai_side_may_read_analysis_but_analysis_may_not_read_the_ai_side():
+    assert "goldterm.analysis" not in RULES["goldterm.agent"]
+    assert "goldterm.agent" in RULES["goldterm.analysis"]

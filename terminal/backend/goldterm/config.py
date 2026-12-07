@@ -9,7 +9,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Mapping, Optional, Tuple
+from typing import Dict, Mapping, Optional, Tuple
 from urllib.parse import urlsplit
 
 from .safety.modes import LIVE_CAPABLE, Mode, parse_mode
@@ -80,6 +80,9 @@ class Settings:
     candle_sync_seconds: float = 60.0
     candle_timeframes: Tuple[str, ...] = ("M1", "M5", "M15", "H1", "H4", "D1")
     candle_backfill: int = 1000
+    # --- technical analysis (Stage 5). How much each timeframe counts in the overall bias, written like
+    # "D1:0.30,H4:0.25,H1:0.20,M15:0.15,M5:0.10". Empty means those defaults. Only the ratio matters.
+    mtf_weights: str = ""
 
     def __post_init__(self) -> None:
         if self.default_mode in LIVE_CAPABLE:
@@ -98,6 +101,7 @@ class Settings:
             raise ConfigError("GT_FRONTEND_DIR must be a folder that contains index.html "
                               "(build it with: npm run build, in terminal/frontend)")
         self._check_market()
+        self._check_analysis()
         for origin in self.allowed_origins:
             if not origin.startswith(("http://", "https://")) or origin.endswith("/"):
                 raise ConfigError("GT_ALLOWED_ORIGINS entries must look like http://host:port, got %r" % origin)
@@ -129,6 +133,22 @@ class Settings:
             raise ConfigError("GT_CANDLE_TIMEFRAMES must be a list without repeats from %s" % ", ".join(TIMEFRAMES))
         if not 1 <= self.candle_backfill <= 5000:
             raise ConfigError("GT_CANDLE_BACKFILL must be between 1 and 5000")
+
+    def _check_analysis(self) -> None:
+        if self.mtf_weights.strip():
+            self.mtf_weight_map()
+
+    def mtf_weight_map(self) -> Dict[str, float]:
+        """The timeframe weights to use: the configured ones, or the built-in defaults."""
+        # imported here so that loading the settings does not load the analysis package until it is needed
+        from .analysis.bars import AnalysisError
+        from .analysis.mtf import DEFAULT_WEIGHTS, parse_weights
+        if not self.mtf_weights.strip():
+            return dict(DEFAULT_WEIGHTS)
+        try:
+            return parse_weights(self.mtf_weights)
+        except AnalysisError as exc:
+            raise ConfigError("GT_MTF_WEIGHTS: %s" % exc) from None
 
     @classmethod
     def from_env(cls, environ: Optional[Mapping[str, str]] = None) -> "Settings":
@@ -168,4 +188,5 @@ class Settings:
             candle_sync_seconds=_number(env, "GT_CANDLE_SYNC_SECONDS", d.candle_sync_seconds, float),
             candle_timeframes=timeframes,
             candle_backfill=_number(env, "GT_CANDLE_BACKFILL", d.candle_backfill, int),
+            mtf_weights=(env.get("GT_MTF_WEIGHTS") or "").strip(),
         )

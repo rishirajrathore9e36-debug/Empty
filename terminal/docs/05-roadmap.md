@@ -4,7 +4,7 @@ Twelve stages, in the order requested. A stage is **done** only when its backend
 against real inputs, its unit and integration tests pass, the documentation is updated and
 the result is reported. A stage that exists only as a user interface is not done.
 
-Status as of 2026-12-04:
+Status as of 2026-12-07:
 
 | stage | scope | status |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Status as of 2026-12-04:
 | 2 | Backend foundation and database | **done** (see `terminal/README.md` for what is verified) |
 | 3 | MT5 bridge and real market data | **built and tested; partly proven on your real demo account** (connection, fresh ticks and the broker clock seen working; candles from the real terminal and a real disconnect not yet seen) |
 | 4 | Real-time dashboard | **built and tested; not yet opened by you on your real setup** (four live pages, nine honest placeholders) |
-| 5 | Technical analysis and market structure | not started |
+| 5 | Technical analysis and market structure | **built and tested; not yet run on real candles from your terminal** (formulas written down and checked by hand; no chart overlays or dashboard page yet) |
 | 6 | Macro intelligence | not started |
 | 7 | Claude agent integration | not started |
 | 8 | Strategy engine | not started |
@@ -94,14 +94,42 @@ Not built, on purpose or for later: a `Host` header allowlist (DNS rebinding, se
 security headers, indicators and chart overlays (Stage 5), checks of small screens and of browsers
 other than headless Chromium, and any dashboard-side way to arm live trading (Stage 12 decides).
 
-### Stage 5. Technical analysis and market structure
-All listed indicators with formulas written down in `docs/indicators.md`; swing, BOS, CHoCH,
-fair value gaps, order blocks, liquidity sweeps, equal highs and lows, premium and discount,
-previous day and week levels; structure states and volatility regimes; multi-timeframe report
-with configurable weights.
-Exit criteria: every formula has a hand-computed test; RSI agrees with the legacy oracle;
-**look-ahead poison test**: replacing all bars after bar *t* with garbage leaves every output at
-*t* unchanged.
+### Stage 5. Technical analysis and market structure (built; not yet run on real candles from your terminal)
+Built as `goldterm.analysis`: arithmetic on bars it is handed. It has no import path to the database,
+the feed, the clock, the settings, the web layer, the safety kernel, the risk engine, the execution
+side or the AI side, and tests read its source to prove it. Formulas, conventions and parameters are
+written in `docs/indicators.md`.
+* **Indicators:** EMA 9, 20, 50, 100 and 200; RSI (Wilder); MACD; ATR (Wilder, plus the simple-mean
+  ATR the legacy scripts use, kept apart); Bollinger Bands; Stochastic; ADX with +DI and -DI; VWAP
+  (tick-volume weighted, restarted each UTC day, only on timeframes of one hour or less). A value
+  that needs more bars than exist is `null`, never a default.
+* **Structure:** swing highs and lows, break of structure, change of character, fair value gaps,
+  order blocks, liquidity sweeps, equal highs and lows, premium and discount of the current range,
+  previous day and week levels, swing pattern and structure state, breakouts and failed breakouts,
+  and a volatility regime (ATR against its own average).
+* **Multi-timeframe report:** D1, H4, H1, M15 and M5 with weights from `GT_MTF_WEIGHTS`. Each
+  timeframe gets one vote per family (trend, momentum, structure), so indicators that move together
+  are never counted as separate confirmations. Conflicts between timeframes are listed. A setup is an
+  M15 liquidity sweep confirmed by an M5 structure break. The summary sentence is chosen from fixed
+  templates, so it can only say what the numbers say.
+* **API, read only, no token:** `GET /api/analysis/{timeframe}?limit=` and `GET /api/analysis/mtf?limit=`.
+  Missing candles give `insufficient_data`. Stored candles that fail validation give a 503
+  `invalid_candles` and are not repaired.
+
+Exit criteria, met: every formula has a test against values worked out by hand (ADX, VWAP and the
+swing rules against exact fractions or small series written out in the test); RSI agrees with the
+legacy oracle, with one difference documented and pinned (a window with no price movement is `null`
+here, where the legacy script reports 100); **look-ahead poison test** (garbage written over every
+bar after *t* leaves every output at *t* unchanged), a prefix test, and deliberately leaky versions
+of the code that these tests catch.
+Also done: `scripts/mutation_check_analysis.py` damages one formula or rule at a time in a scratch
+copy (a wrong smoothing constant, a close read where a wick is needed, a value taken from a later
+bar, a moved boundary). All 273 damaged copies, including 7 files that read the clock, use random
+numbers, open files or import the database, safety, risk or order code, were caught.
+**Not done:** a run on real candles from your terminal (so no comparison with your own chart yet),
+chart overlays, and a dashboard page for this data (those pages still say "Not available").
+The structure rules are mechanical conventions, written down so they can be checked. They report
+what prices did. They do not say why and they do not predict.
 
 ### Stage 6. Macro intelligence
 Provider interface with typed observations (value, period, published time, fetched time, source,
@@ -159,6 +187,7 @@ Exit criteria: a written drill checklist signed off by you.
 | ~~The exact gold symbol name and the server time zone~~ | Stage 3 | **done**: `XAUUSD-VIP`. The zone is measured by the system (about UTC+2 in winter); your `--check` output confirms it |
 | ~~Run the bridge on the laptop and the backend on the Mac and send back the `--check` output and `/api/market/status`~~ | Stage 3 proof | **done** on 2026-12-03: connected, fresh ticks, broker clock measured |
 | **Open the dashboard on the Mac** (`terminal/README.md`, "The dashboard") with the bridge running, look at Overview, Live market, System logs and Settings, press the kill switch once and release it in Settings, and tell me what is wrong, confusing or missing | Stage 4 proof | the only way to see the dashboard on your real data, your time zone and your screen |
+| **Compare the analysis with your own chart** once the backend has stored real candles: open `http://127.0.0.1:8000/api/analysis/H1` and `/api/analysis/mtf`, and tell me where a number or a level disagrees with what you see (RSI, EMA, a swing, the M15 sweep) | Stage 5 proof | the formulas are tested against hand-worked values, not against your terminal. Only you can say whether the definitions match how you read the chart |
 | Macro data providers and API keys | Stage 6 | no provider is chosen yet; none will be invented |
 | Anthropic API key and model | Stage 7 | the agent calls the Claude API |
 | Your risk profile numbers (risk per trade, daily and weekly loss, drawdown, open positions) | Stage 9 | defaults will be conservative placeholders marked as such |
