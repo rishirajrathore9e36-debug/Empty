@@ -242,6 +242,68 @@
         ]
       }
     },
+    "/api/analysis/{timeframe}/overlay": {
+      "get": {
+        "description": "What the dashboard's chart draws for this timeframe: each EMA as one value per stored candle (null while it\ncannot be computed), every swing, structure break and liquidity sweep with its candle's time, the dealing\nrange and open equal levels as they stand at the newest candle, and the previous day and week levels from the\ndaily candles. These are the same numbers the other analysis endpoints report. Nothing is estimated.",
+        "operationId": "overlay_api_analysis__timeframe__overlay_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "timeframe",
+            "required": true,
+            "schema": {
+              "enum": [
+                "M1",
+                "M5",
+                "M15",
+                "M30",
+                "H1",
+                "H4",
+                "D1"
+              ],
+              "title": "Timeframe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overlay",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
     "/api/events": {
       "get": {
         "description": "With `since`, events after that sequence number, oldest first. Without it, the newest `limit`.",

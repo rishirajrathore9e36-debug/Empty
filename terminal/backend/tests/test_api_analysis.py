@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from analysis_helpers import T0, walk
-from goldterm.analysis import AnalysisConfig, Bar, MtfConfig, STEP_SECONDS, analyze, mtf_report
+from goldterm.analysis import AnalysisConfig, Bar, MtfConfig, STEP_SECONDS, analyze, mtf_report, prior_levels
 from goldterm.api import market as market_api
 from goldterm.app import create_app
 from goldterm.db.models import Candle
@@ -293,3 +293,94 @@ def test_analysis_code_has_no_order_or_trade_vocabulary():
     for path in [*(root / "analysis").rglob("*.py"), root / "api" / "analysis.py"]:
         text = path.read_text(encoding="utf-8")
         assert not [w for w in banned if w in text], path
+
+
+# ------------------------------------------------------------------ the chart overlay
+DAY = 86400
+
+
+def bad_candle(api, timeframe, at):
+    core = core_of(api)
+    with core.session_factory() as session:
+        session.add(Candle(symbol="XAUUSD", timeframe=timeframe, server_time=at + 7200,
+                           open_time=datetime.fromtimestamp(at, timezone.utc), offset_seconds=7200,
+                           offset_basis="observed", open=10.0, high=5.0, low=20.0, close=10.0, tick_volume=1,
+                           spread=1, real_volume=None, fetched_at=core.clock()))
+        session.commit()
+
+
+def test_the_overlay_with_nothing_stored_is_insufficient_data_and_draws_nothing(api):
+    r = api.get("/api/analysis/M15/overlay")
+    assert r.status_code == 200
+    assert r.json() == {"symbol": "XAUUSD", "timeframe": "M15", "bars_used": 0, "assumed_offset_bars": 0,
+                        "status": "insufficient_data", "warnings": ["no candles stored for this timeframe"],
+                        "overlay": None}
+
+
+def test_the_overlay_is_the_library_run_on_the_stored_candles_plus_the_daily_levels(api):
+    days = walk(40, seed=7, start=2000.0, step=DAY, spread=20.0, wick=10.0)
+    chart = walk(300, seed=8, start=2000.0, step=900, spread=5.0, wick=3.0, t0=T0 + 30 * DAY)
+    seed(api, "D1", days)
+    seed(api, "M15", chart)
+    body = strict_json(api.get("/api/analysis/M15/overlay"))
+    expected = analyze(chart, AnalysisConfig(), 900).overlay()
+    levels = prior_levels(days, chart[-1].time + 900).as_dict()
+    assert levels["previous_day_high"] is not None and levels["previous_week_high"] is not None   # both exist here
+    expected["levels"] = levels
+    assert body["status"] == "ok" and body["warnings"] == [] and body["bars_used"] == 300
+    assert body["symbol"] == "XAUUSD" and body["timeframe"] == "M15"
+    assert body["overlay"] == as_json(expected)
+    snapshot = api.get("/api/analysis/M15").json()["analysis"]["indicators"]["ema"]
+    assert {period: values[-1] for period, values in body["overlay"]["ema"].items()} == snapshot
+
+
+def test_the_overlay_has_no_levels_and_says_so_when_no_daily_candles_are_stored(api):
+    seed(api, "H1", walk(60, seed=2, start=2000.0, step=3600))
+    body = api.get("/api/analysis/H1/overlay").json()
+    assert body["status"] == "ok" and body["overlay"]["levels"] is None
+    assert body["warnings"] == ["D1: no candles stored, so there are no previous day or week levels"]
+
+
+def test_the_overlay_names_candles_whose_offset_was_assumed_on_either_timeframe(api):
+    seed(api, "H1", walk(30, seed=2, start=2000.0, step=3600), basis="assumed")
+    seed(api, "D1", walk(5, seed=3, start=2000.0, step=DAY), basis="assumed")
+    body = api.get("/api/analysis/H1/overlay").json()
+    assert body["assumed_offset_bars"] == 30
+    assert any(w.startswith("H1: 30 of 30 candles use an assumed") for w in body["warnings"])
+    assert any(w.startswith("D1: 5 of 5 candles use an assumed") for w in body["warnings"])
+
+
+def test_the_overlay_refuses_invalid_stored_candles_of_the_chart_or_the_daily_timeframe(api):
+    seed(api, "H1", walk(20, seed=1, start=2000.0, step=3600))
+    seed(api, "D1", walk(10, seed=2, start=2000.0, step=DAY))
+    assert api.get("/api/analysis/H1/overlay").status_code == 200
+    bad_candle(api, "D1", T0 + 99 * DAY)
+    daily = api.get("/api/analysis/H1/overlay")
+    assert daily.status_code == 503 and daily.json()["state"] == "invalid_candles" and "D1" in daily.json()["detail"]
+    bad_candle(api, "H1", T0 + 99 * 3600)
+    chart = api.get("/api/analysis/H1/overlay")
+    assert chart.status_code == 503 and chart.json()["state"] == "invalid_candles" and "H1" in chart.json()["detail"]
+
+
+def test_the_overlay_limit_has_bounds_and_picks_the_newest_candles(api):
+    bars = walk(120, seed=4, start=2000.0, step=3600)
+    seed(api, "H1", bars)
+    assert api.get("/api/analysis/H1/overlay?limit=0").status_code == 422
+    assert api.get("/api/analysis/H1/overlay?limit=5001").status_code == 422
+    assert api.get("/api/analysis/mtf/overlay").status_code == 422          # mtf is not a timeframe
+    one = api.get("/api/analysis/H1/overlay?limit=1").json()["overlay"]
+    assert one["times"] == [bars[-1].time] and one["swings"] == [] and one["breaks"] == [] and one["sweeps"] == []
+    assert all(values == [None] for values in one["ema"].values())
+    ten = api.get("/api/analysis/H1/overlay?limit=10").json()
+    assert ten["bars_used"] == 10 and ten["overlay"]["times"] == [b.time for b in bars[-10:]]
+
+
+def test_the_overlay_reads_enough_daily_candles_whatever_the_limit_is(api):
+    days = walk(40, seed=7, start=2000.0, step=DAY, spread=20.0, wick=10.0)
+    chart = walk(20, seed=8, start=2000.0, step=3600, t0=T0 + 30 * DAY)
+    seed(api, "D1", days)
+    seed(api, "H1", chart)
+    body = api.get("/api/analysis/H1/overlay?limit=5").json()
+    levels = prior_levels(days, chart[-1].time + 3600).as_dict()
+    assert body["bars_used"] == 5 and levels["previous_week_high"] is not None
+    assert body["overlay"]["levels"] == as_json(levels)

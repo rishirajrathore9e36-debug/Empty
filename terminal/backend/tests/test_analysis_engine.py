@@ -6,7 +6,7 @@ from dataclasses import asdict
 
 import pytest
 
-from analysis_helpers import walk
+from analysis_helpers import garbage, walk
 from goldterm.analysis import AnalysisConfig, AnalysisError, analyze
 from goldterm.analysis import indicators as ind
 from goldterm.analysis import regime, structure
@@ -90,3 +90,83 @@ def test_structure_and_regime_run_on_wilders_atr_not_the_simple_mean():
     # the two kinds of average give different answers on this path, so the equalities above are not a coincidence
     assert a.structure != structure.analyze_structure(bars, cfg, simple)
     assert a.regime != regime.analyze_regime(bars, cfg, simple)
+
+
+# ------------------------------------------------------------------ the chart overlay
+def sample(seed=5, n=300):
+    return walk(n, seed=seed, start=2000.0, step=900, spread=5.0, wick=3.0)
+
+
+def test_the_overlay_lines_are_the_series_the_snapshot_reads():
+    bars = sample()
+    closes = [b.close for b in bars]
+    a = analyze(bars, ODD, 900)
+    o = a.overlay()
+    assert o["times"] == [b.time for b in bars]
+    assert list(o["ema"]) == ["5", "8"]
+    assert o["ema"]["5"] == ind.ema(closes, 5) and o["ema"]["8"] == ind.ema(closes, 8)
+    assert o["ema"]["5"][:4] == [None] * 4 and o["ema"]["5"][4] is not None      # warm-up is empty, not filled in
+    for t in (10, 150, 299):
+        assert a.at(t)["indicators"]["ema"]["8"] == o["ema"]["8"][t]
+
+
+def test_every_overlay_event_sits_on_the_bar_it_describes():
+    cfg = AnalysisConfig()
+    bars = sample()
+    o = analyze(bars, cfg, 900).overlay()
+    by_time = {b.time: b for b in bars}
+    assert len(o["swings"]) > 10 and len(o["breaks"]) > 5 and len(o["sweeps"]) > 5     # there is something to check
+    for s in o["swings"]:
+        bar = by_time[s["time"]]
+        assert s["price"] == (bar.high if s["kind"] == "high" else bar.low)
+        assert s["confirmed_time"] - s["time"] == cfg.swing_strength * 900      # known only this many bars later
+    swing_price = {(s["kind"], s["time"]): s["price"] for s in o["swings"]}
+    for b in o["breaks"]:
+        close = by_time[b["time"]].close
+        kind = "high" if b["direction"] == "up" else "low"
+        assert swing_price[(kind, b["swing_time"])] == b["level"]
+        assert b["swing_time"] < b["time"]
+        assert close > b["level"] if b["direction"] == "up" else close < b["level"]
+    for s in o["sweeps"]:
+        bar = by_time[s["time"]]
+        if s["side"] == "high":
+            assert bar.high > s["level"] and bar.close <= s["level"]
+        else:
+            assert bar.low < s["level"] and bar.close >= s["level"]
+
+
+def test_the_overlay_dealing_range_and_equal_levels_are_what_the_snapshot_reports():
+    a = analyze(sample(seed=1), AnalysisConfig(eq_tolerance_atr=1.5), 900)
+    known = a.at()["structure"]
+    o = a.overlay()
+    assert known["dealing_range"] is not None and len(known["equal_levels"]) > 1       # both exist in this series
+    d = known["dealing_range"]
+    assert o["dealing_range"] == {"high": d["high"], "low": d["low"], "equilibrium": d["equilibrium"], "zone": d["zone"]}
+    assert o["equal_levels"] == [{"side": e["side"], "level": e["level"]} for e in known["equal_levels"]]
+
+
+def test_an_overlay_with_no_dealing_range_says_so():
+    a = analyze(walk(3, seed=1, start=2000.0, step=900), AnalysisConfig(), 900)
+    assert a.overlay()["dealing_range"] is None and a.overlay()["equal_levels"] == []
+
+
+def test_an_overlay_needs_bars():
+    with pytest.raises(AnalysisError):
+        analyze([], AnalysisConfig(), 900).overlay()
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_garbage_after_a_cut_changes_nothing_the_overlay_knew_at_the_cut(seed):
+    cfg, cut = AnalysisConfig(), 180
+    bars = sample(seed=seed)
+    cut_time = bars[cut].time
+    clean = analyze(bars, cfg, 900).overlay()
+    future = garbage(len(bars) - cut - 1, cut_time + 900, 900, seed * 100)
+    dirty = analyze(bars[: cut + 1] + future, cfg, 900).overlay()
+    assert clean["times"][: cut + 1] == dirty["times"][: cut + 1]
+    for period in clean["ema"]:
+        assert clean["ema"][period][: cut + 1] == dirty["ema"][period][: cut + 1]
+    known = lambda events: [e for e in events if e.get("confirmed_time", e["time"]) <= cut_time]   # noqa: E731
+    for key in ("swings", "breaks", "sweeps"):
+        assert known(clean[key]), key                                       # the comparison is not empty
+        assert known(clean[key]) == known(dirty[key]), key

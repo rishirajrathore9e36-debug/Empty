@@ -10,7 +10,8 @@ from typing import Dict, List
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 
-from ..analysis import AnalysisConfig, AnalysisError, MtfConfig, STEP_SECONDS, analyze, bars_from_candles, mtf_report
+from ..analysis import (AnalysisConfig, AnalysisError, MtfConfig, STEP_SECONDS, analyze, bars_from_candles, mtf_report,
+                        prior_levels)
 from ..core import Core
 from .deps import get_core
 from .market import Timeframe
@@ -74,3 +75,39 @@ def one_timeframe(timeframe: Timeframe, limit: int = Query(default=500, ge=1, le
     return {**head, "status": "ok",
             "warnings": _offset_warning(timeframe, stored["assumed_offset_bars"], stored["count"]),
             "analysis": result.at()}
+
+
+NO_DAILY = "D1: no candles stored, so there are no previous day or week levels"
+DAILY_AT_LEAST = 30     # daily candles read for the previous day and week levels, whatever `limit` is
+
+
+@router.get("/{timeframe}/overlay")
+def overlay(timeframe: Timeframe, limit: int = Query(default=500, ge=1, le=5000), core: Core = Depends(get_core)):
+    """What the dashboard's chart draws for this timeframe: each EMA as one value per stored candle (null while it
+    cannot be computed), every swing, structure break and liquidity sweep with its candle's time, the dealing
+    range and open equal levels as they stand at the newest candle, and the previous day and week levels from the
+    daily candles. These are the same numbers the other analysis endpoints report. Nothing is estimated."""
+    stored = core.market.read_candles(timeframe, limit)
+    head: Dict[str, object] = {"symbol": stored["symbol"], "timeframe": timeframe, "bars_used": stored["count"],
+                               "assumed_offset_bars": stored["assumed_offset_bars"]}
+    if not stored["bars"]:
+        return {**head, "status": "insufficient_data", "warnings": [NO_CANDLES], "overlay": None}
+    try:
+        bars = bars_from_candles(stored["bars"])
+    except AnalysisError as exc:
+        return _invalid(timeframe, exc)
+    step = STEP_SECONDS[timeframe]
+    drawn = analyze(bars, AnalysisConfig(), step).overlay()
+    warnings = _offset_warning(timeframe, stored["assumed_offset_bars"], stored["count"])
+    daily = core.market.read_candles("D1", max(limit, DAILY_AT_LEAST))
+    try:
+        days = bars_from_candles(daily["bars"])
+    except AnalysisError as exc:
+        return _invalid("D1", exc)
+    if days:
+        drawn["levels"] = prior_levels(days, bars[-1].time + step).as_dict()
+        warnings += _offset_warning("D1", daily["assumed_offset_bars"], daily["count"])
+    else:
+        drawn["levels"] = None
+        warnings.append(NO_DAILY)
+    return {**head, "status": "ok", "warnings": warnings, "overlay": drawn}

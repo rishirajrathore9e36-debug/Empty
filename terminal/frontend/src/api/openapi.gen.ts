@@ -47,6 +47,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analysis/{timeframe}/overlay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overlay
+         * @description What the dashboard's chart draws for this timeframe: each EMA as one value per stored candle (null while it
+         *     cannot be computed), every swing, structure break and liquidity sweep with its candle's time, the dealing
+         *     range and open equal levels as they stand at the newest candle, and the previous day and week levels from the
+         *     daily candles. These are the same numbers the other analysis endpoints report. Nothing is estimated.
+         */
+        get: operations["overlay_api_analysis__timeframe__overlay_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -399,6 +422,39 @@ export interface operations {
         };
     };
     one_timeframe_api_analysis__timeframe__get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                timeframe: "M1" | "M5" | "M15" | "M30" | "H1" | "H4" | "D1";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overlay_api_analysis__timeframe__overlay_get: {
         parameters: {
             query?: {
                 limit?: number;

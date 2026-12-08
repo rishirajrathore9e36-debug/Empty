@@ -64,6 +64,34 @@ class Analysis:
             "parameters": asdict(self.config),
         }
 
+    def overlay(self) -> dict:
+        """What a chart needs in order to draw this analysis over every bar given. Nothing here is a new
+        calculation: each EMA is the series that `at` reads (one value per bar, None while it cannot be
+        computed yet), the swings, breaks and sweeps are the events the structure analysis found, each with the
+        open time of the bar it belongs to, and the dealing range and open equal levels are the ones `at`
+        reports for the last bar. A swing carries the time of the bar at which it first became known, which is
+        later than the bar it marks."""
+        n = len(self.bars)
+        if n == 0:
+            raise AnalysisError("there are no bars to analyse")
+        times = [b.time for b in self.bars]
+        res = self.structure
+        known = self.at()["structure"]
+        dealing = known["dealing_range"]
+        return {
+            "times": times,
+            "ema": {str(p): list(series) for p, series in self.ema.items()},
+            "swings": [{"kind": s.kind, "time": times[s.index], "price": s.price, "confirmed_time": times[s.confirmed_at]}
+                       for s in res.swings],
+            "breaks": [{"kind": b.kind, "direction": b.direction, "time": times[b.index], "level": b.level,
+                        "swing_time": times[b.swing_index]} for b in res.breaks],
+            "sweeps": [{"side": s.side, "time": times[s.index], "level": s.level, "of_equal_level": s.of_equal_level}
+                       for s in res.sweeps],
+            "dealing_range": None if dealing is None else {"high": dealing["high"], "low": dealing["low"],
+                                                           "equilibrium": dealing["equilibrium"], "zone": dealing["zone"]},
+            "equal_levels": [{"side": e["side"], "level": e["level"]} for e in known["equal_levels"]],
+        }
+
 
 def analyze(bars: Sequence[Bar], config: Optional[AnalysisConfig] = None,
             step_seconds: Optional[int] = None) -> Analysis:
