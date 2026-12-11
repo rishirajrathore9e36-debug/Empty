@@ -9,6 +9,10 @@ requests only, and only for the symbols you list.
 
 Use a **demo** account.
 
+**The short way:** `python gold.py bridge --allow-ip MAC_ADDRESS` from the `terminal` folder does every step
+below for you (key, check, firewall line, start) and refuses an account that is not a demo. See
+`../SETUP.md`. The steps below are the same thing done by hand.
+
 ## What you need
 
 * Windows, MetaTrader 5 installed and logged in to the demo account, kept open.

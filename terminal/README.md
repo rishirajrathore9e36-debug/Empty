@@ -102,6 +102,11 @@ those definitions match how you read your chart.
 
 ## Run it
 
+The easy way, for the Windows laptop with MetaTrader 5 and a Mac: **[SETUP.md](SETUP.md)**. One launcher,
+`gold.py`, starts the bridge on Windows (`python gold.py bridge`) and the backend with the dashboard on the
+Mac (`python3 gold.py terminal`). It checks that the account is a demo, keeps the keys in a git-ignored
+local folder and never prints them. The manual steps below do the same thing by hand.
+
 ```
 cd terminal/backend
 python3 -m pip install -e ".[dev,ws]"

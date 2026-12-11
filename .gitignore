@@ -8,3 +8,6 @@ node_modules/
 *.db-wal
 *.db-shm
 terminal/.env
+
+# Local secrets and data made by terminal/gold.py (bridge key, admin token, database, private Python environment)
+terminal/.gold/
