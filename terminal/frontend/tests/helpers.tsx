@@ -2,7 +2,9 @@
 // pretend WebSocket. Nothing under src/ imports it. The real browser run against the real backend is
 // scripts/smoke_dashboard.py.
 import { vi } from "vitest";
+import { TIMEFRAMES } from "../src/api/types";
 import type { SocketLike } from "../src/lib/activityStream";
+import replies from "./analysisReplies.json";
 import { account, candles, event, realHealth, realSafety, realStatus, realTick, symbolSpec } from "./fixtures";
 
 export interface Call {
@@ -88,6 +90,23 @@ export const storedEvents = [
 
 export const timeframeOf = (call: Call): string => new URL(call.path, "http://backend.test").searchParams.get("timeframe") ?? "M1";
 
+/** Opening times of the candles the recorded analysis covers (SYNTHETIC candles, 15 minutes apart). */
+export const RECORDED_TIMES: number[] = replies.overlay_M15.overlay.times;
+
+/**
+ * The recorded analysis replies (replies of the real backend code on synthetic candles, see
+ * scripts/record_analysis_fixtures.py), served for every timeframe the backend takes. The recording is of M15,
+ * so only the timeframe's name is swapped for the others.
+ */
+function analysisRoutes(): Record<string, Route> {
+  const routes: Record<string, Route> = { "GET /api/analysis/mtf": () => ({ body: replies.mtf }) };
+  for (const timeframe of TIMEFRAMES) {
+    routes[`GET /api/analysis/${timeframe}`] = () => ({ body: { ...replies.analysis_M15, timeframe } });
+    routes[`GET /api/analysis/${timeframe}/overlay`] = () => ({ body: { ...replies.overlay_M15, timeframe } });
+  }
+  return routes;
+}
+
 /** The routes of a backend that is working: every GET answers with a recorded reply. Override per test. */
 export function healthyRoutes(over: Record<string, Route> = {}): Record<string, Route> {
   return {
@@ -99,6 +118,7 @@ export function healthyRoutes(over: Record<string, Route> = {}): Record<string, 
     "GET /api/market/symbol": () => ({ body: symbolSpec }),
     "GET /api/market/candles": (call) => ({ body: candles(timeframeOf(call), MINUTES) }),
     "GET /api/market/account": () => ({ body: account }),
+    ...analysisRoutes(),
     ...over,
   };
 }

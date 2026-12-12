@@ -98,6 +98,112 @@ def stop(proc):
             proc.kill()
 
 
+DAY = 86400
+# (seconds per candle, seed, spread, wick) of the SYNTHETIC candles written into the throw-away database. The daily
+# walk is calm, so the previous day's and week's levels land inside the price range the M15 chart shows.
+SYNTHETIC = {"D1": (DAY, 14, 4.0, 2.0), "H4": (14400, 12, 8.0, 4.0), "H1": (3600, 13, 8.0, 4.0), "M15": (900, 14, 8.0, 4.0)}
+SYNTHETIC_BARS = 150
+
+
+def synthetic_bars(timeframe, seeds=None):
+    """The bars of one synthetic series, oldest first. A seeded random walk: NOT broker data."""
+    sys.path[:0] = [str(BACKEND), str(BACKEND / "tests")]
+    from analysis_helpers import T0, walk
+    step, seed, spread, wick = (seeds or SYNTHETIC)[timeframe]
+    return walk(SYNTHETIC_BARS, seed=seed, start=2000.0, step=step, t0=T0 + 150 * DAY - SYNTHETIC_BARS * step, spread=spread, wick=wick)
+
+
+def seed_synthetic_candles(db_path, symbol="XAUUSD-VIP", seeds=None):
+    """Writes SYNTHETIC candles (a seeded random walk, NOT broker data) for the timeframes the fake bridge does not
+    supply, into the throw-away smoke database. The flat prices of the MT5 test double have no swings, breaks or
+    levels, so without these the chart's analysis overlay would have nothing to draw. The backend analyses them
+    exactly as it would stored broker candles; nothing in the product ever creates prices."""
+    sys.path[:0] = [str(BACKEND)]
+    from datetime import datetime, timezone
+
+    from goldterm.db import Candle, init_db, make_engine, make_session_factory
+
+    offset = 7200
+    engine = make_engine("sqlite:///%s" % db_path)
+    init_db(engine)
+    now = datetime.now(timezone.utc)
+    with make_session_factory(engine)() as session:
+        for timeframe in SYNTHETIC:
+            for b in synthetic_bars(timeframe, seeds):
+                session.add(Candle(symbol=symbol, timeframe=timeframe, server_time=b.time + offset,
+                                   open_time=datetime.fromtimestamp(b.time, timezone.utc), offset_seconds=offset,
+                                   offset_basis="observed", open=b.open, high=b.high, low=b.low, close=b.close,
+                                   tick_volume=int(b.volume), spread=3, real_volume=None, fetched_at=now))
+        session.commit()
+    engine.dispose()
+
+
+# What the chart's own canvases hold, counted by colour: the number of opaque pixels within a few units of each colour.
+# The colours are the ones the dashboard draws its analysis in (src/lib/overlay.ts). The chart's own chrome and
+# candles do not use the first four, so for those a count above zero means the overlay was drawn. The others are
+# shared with the candles, the axis text or the bid line, so they are compared with a count taken before drawing.
+EMA9, EMA20, SWEEP, DAYLINE = "#6cb6ff", "#b392f0", "#e0a458", "#c9a96e"
+SWING, UP, DOWN, RANGELINE = "#8392a3", "#35b89c", "#e2645d", "#5a6878"
+PIXELS_JS = """(colors) => {
+  const counts = Object.fromEntries(colors.map((c) => [c, 0]));
+  const targets = colors.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+  for (const canvas of document.querySelectorAll('[data-testid=price-chart] canvas')) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx || !canvas.width || !canvas.height) continue;
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 200) continue;
+      for (let k = 0; k < targets.length; k++) {
+        const t = targets[k];
+        if (Math.abs(data[i] - t[0]) <= 6 && Math.abs(data[i + 1] - t[1]) <= 6 && Math.abs(data[i + 2] - t[2]) <= 6) counts[colors[k]]++;
+      }
+    }
+  }
+  return counts;
+}"""
+# For a kind whose colours are shared with the candles (breaks): how many pixels differ from a snapshot taken before.
+SNAPSHOT_JS = """() => {
+  window.__before = [...document.querySelectorAll('[data-testid=price-chart] canvas')].map((c) => {
+    const x = c.getContext('2d');
+    return x && c.width && c.height ? x.getImageData(0, 0, c.width, c.height).data : null;
+  });
+}"""
+CHANGED_JS = """() => {
+  let changed = 0;
+  [...document.querySelectorAll('[data-testid=price-chart] canvas')].forEach((c, k) => {
+    const before = window.__before && window.__before[k];
+    const x = c.getContext('2d');
+    if (!before || !x || !c.width || !c.height) return;
+    const now = x.getImageData(0, 0, c.width, c.height).data;
+    if (now.length !== before.length) return;
+    for (let i = 0; i < now.length; i += 4) {
+      if (now[i] !== before[i] || now[i + 1] !== before[i + 1] || now[i + 2] !== before[i + 2] || now[i + 3] !== before[i + 3]) changed++;
+    }
+  });
+  return changed;
+}"""
+KINDS = ["Moving averages (EMA)", "Swing highs and lows", "Structure breaks (BOS, CHoCH)",
+         "Liquidity sweeps and equal highs and lows", "Dealing range", "Previous day and week high and low"]
+
+
+def near(text, expected, tolerance):
+    """True when the number shown in `text` is `expected` to within `tolerance`. A value the backend could not
+    compute (None) must be shown in words, never as a number."""
+    if expected is None:
+        return text == "Not enough candles yet"
+    try:
+        return abs(float(text) - expected) <= tolerance
+    except ValueError:
+        return False
+
+
+def text_of(locator):
+    try:
+        return locator.inner_text(timeout=1000)
+    except Exception:
+        return "(not found)"
+
+
 def go(page, label):
     page.get_by_role("navigation", name="Pages").get_by_role("link", name=label, exact=True).click()
 
@@ -116,6 +222,9 @@ def main():
     tmp = tempfile.mkdtemp(prefix="gt-dash-")
     bridge, backend = start_bridge(tmp, "bridge.log"), None
     try:
+        # Candles for the timeframes the MT5 test double does not supply: SYNTHETIC, see seed_synthetic_candles.
+        seed_synthetic_candles(os.path.join(tmp, "dash.db"))
+        print("seeded SYNTHETIC D1, H4, H1 and M15 candles (a seeded random walk, not broker data)", flush=True)
         backend = start_backend(tmp)
         up = wait_for(lambda: http("GET", "/api/health")[1]["market_data"]["status"] == "ok", 40)
         check("backend and bridge are up and ticks are fresh", up, http("GET", "/api/health")[1] if up is False else "")
@@ -129,11 +238,13 @@ def main():
             errors, healthy = [], [True]
             page.on("pageerror", lambda e: errors.append("pageerror: %s" % e))
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" and healthy[0] else None)
+            asked = []  # every analysis request the page makes: (method, url, headers)
+            page.on("request", lambda r: asked.append((r.method, r.url, r.headers)) if "/api/analysis" in r.url else None)
 
             page.goto(BASE + "/")
             check("the backend serves the dashboard", page.title() == "Gold Terminal")
             links = page.get_by_role("navigation", name="Pages").get_by_role("link")
-            check("thirteen pages in the navigation", links.count() == 13, links.count())
+            check("fourteen pages in the navigation", links.count() == 14, links.count())
 
             check("top bar shows the broker connected", wait_for(lambda: page.get_by_text("Broker: connected").count() > 0, 20))
             check("top bar shows paper mode", page.get_by_text("Mode: paper").count() > 0)
@@ -174,6 +285,154 @@ def main():
             check("switching timeframe redraws the chart", wait_for(lambda: "M5 candlestick" in (chart.get_attribute("aria-label") or ""), 10))
             page.get_by_role("button", name="M1", exact=True).click()
 
+            # ---- The analysis, drawn on the chart and listed on the Analysis page ------------------------------
+            # It analyses the SYNTHETIC M15, H1, H4 and D1 candles seeded above (the test double's flat prices have
+            # nothing to analyse). This checks that the chart really draws what the backend measured and that the
+            # Analysis page shows what the backend replies. It says nothing about real prices.
+            digits = http("GET", "/api/market/symbol")[1].get("digits")
+            tolerance = 0.5 * 10 ** -digits + 1e-9 if isinstance(digits, int) else 1e-6
+
+            def label():
+                return chart.get_attribute("aria-label") or ""
+
+            def pixels():
+                return page.evaluate(PIXELS_JS, [EMA9, EMA20, SWEEP, DAYLINE, SWING, UP, DOWN, RANGELINE])
+
+            def tick(name, on=True):
+                box = page.get_by_role("checkbox", name=name)
+                box.check() if on else box.uncheck()
+
+            def legend():
+                shown = {}
+                for item in page.get_by_role("list", name="Moving averages").get_by_role("listitem").all():
+                    m = re.match(r"EMA (\d+)\s+(.+)", item.inner_text().strip(), re.S)
+                    if m:
+                        shown[int(m.group(1))] = m.group(2).strip()
+                return shown
+
+            def last_averages(reply):
+                return {int(p): v[-1] for p, v in reply["overlay"]["ema"].items()}
+
+            def legend_is(reply):
+                expected, shown = last_averages(reply), legend()
+                if set(expected) != set(shown):
+                    return False
+                for period, last in expected.items():
+                    text = shown[period]
+                    if last is None:
+                        if text != "needs more candles":
+                            return False
+                    elif not near(text, last, tolerance):
+                        return False
+                return True
+
+            page.get_by_role("button", name="M15", exact=True).click()
+            check("the chart holds the 150 synthetic M15 candles", wait_for(lambda: "M15 candlestick chart, 150 candles" in label(), 15), label())
+            time.sleep(1.0)
+            base = pixels()
+            check("nothing is drawn, and nothing is asked of the backend, until something is chosen",
+                  all(base[c] == 0 for c in (EMA9, EMA20, SWEEP, DAYLINE)) and not asked, (base, asked))
+            m15 = http("GET", "/api/analysis/M15/overlay?limit=600")[1]
+            o = m15["overlay"]
+            check("the backend found swings, breaks, sweeps, a dealing range and levels in the synthetic candles",
+                  bool(o["swings"] and o["breaks"] and o["sweeps"]) and o["dealing_range"] is not None and o["levels"] is not None,
+                  {k: (len(v) if isinstance(v, list) else v is not None) for k, v in o.items() if k != "times"})
+
+            def draws(kind, name, minimum, colours=None):
+                """Ticks one kind and waits until the chart shows `minimum` more pixels of its colours than it did just
+                before (or, with no colours given, `minimum` pixels that differ from just before)."""
+                before = pixels()
+                page.evaluate(SNAPSHOT_JS)
+                tick(kind)
+
+                def gained():
+                    if colours:
+                        return sum(pixels()[c] - before[c] for c in colours)
+                    return page.evaluate(CHANGED_JS)
+
+                ok = wait_for(lambda: gained() >= minimum, 15)
+                check("%s (+%d pixels)" % (name, gained()), ok, (before, pixels()))
+
+            draws(KINDS[0], "the moving averages are drawn", 200, [EMA9, EMA20])
+            check("the legend gives the backend's latest value of every average", wait_for(lambda: legend_is(m15), 15), (legend(), last_averages(m15)))
+            draws(KINDS[1], "swing highs and lows are drawn", 30, [SWING])
+            draws(KINDS[2], "structure breaks are drawn", 100)
+            draws(KINDS[3], "liquidity sweeps and equal levels are drawn", 30, [SWEEP])
+            draws(KINDS[4], "the dealing range is drawn", 30, [RANGELINE])
+            draws(KINDS[5], "the previous day and week levels are drawn", 30, [DAYLINE])
+            time.sleep(1.0)
+            page.screenshot(path=str(shots / "market-analysis.png"))
+
+            page.get_by_role("button", name="H1", exact=True).click()
+            check("switching the timeframe draws the analysis of the new timeframe",
+                  wait_for(lambda: "H1 candlestick chart, 150 candles" in label() and pixels()[EMA9] >= 100, 20), (label(), pixels()[EMA9]))
+            h1 = http("GET", "/api/analysis/H1/overlay?limit=600")[1]
+            check("the legend now gives the backend's H1 averages", wait_for(lambda: legend_is(h1), 15), (legend(), last_averages(h1)))
+            page.get_by_role("button", name="M15", exact=True).click()
+            check("and back again", wait_for(lambda: "M15 candlestick chart" in label() and legend_is(m15), 20), label())
+            for name in KINDS:
+                tick(name, False)
+            check("unticking everything removes every mark from the chart",
+                  wait_for(lambda: all(pixels()[c] == 0 for c in (EMA9, EMA20, SWEEP, DAYLINE)), 10), pixels())
+            check("with nothing chosen the page says so", page.get_by_text("Nothing is drawn until you choose it.").count() > 0)
+
+            go(page, "Analysis")
+            table = page.get_by_role("table", name="Bias of each timeframe")
+            check("the Analysis page lists the five timeframes", wait_for(lambda: table.count() > 0 and table.get_by_role("row").count() == 6, 20),
+                  text_of(table))
+            mtf = http("GET", "/api/analysis/mtf?limit=600")[1]
+
+            def rows_agree():
+                rows = table.get_by_role("row").all()[1:]
+                if len(rows) != len(mtf["timeframes"]):
+                    return False
+                for row, (name, t) in zip(rows, mtf["timeframes"].items()):
+                    text = row.inner_text()
+                    if not text.startswith(name):
+                        return False
+                    if t["status"] == "ok":
+                        close = re.search(r"close ([0-9.]+)", text)
+                        if t["bias"] not in text or not close or not near(close.group(1), t["close"], tolerance):
+                            return False
+                    elif "Not enough data" not in text or t["reason"] not in text:
+                        return False
+                return True
+
+            check("each row of the table is the backend's reading of that timeframe", wait_for(rows_agree, 15), text_of(table))
+
+            def value(row_label):
+                return page.locator("xpath=//dt[normalize-space(text())='%s']/following-sibling::dd[1]" % row_label).first.inner_text().strip()
+
+            def overall_agrees():
+                overall = mtf["overall"]
+                word = "not enough data" if overall["bias"] == "insufficient_data" else overall["bias"]
+                score = value("Score")
+                score_ok = score == "None" if overall["score"] is None else near(score, overall["score"], 0.005 + 1e-9)
+                return word in value("Overall bias") and score_ok and value("Based on") == (", ".join(overall["timeframes_used"]) or "No timeframe")
+
+            check("the overall bias, score and timeframes used are the backend's", wait_for(overall_agrees, 15), (mtf["overall"], value("Overall bias")))
+
+            def indicators_agree(reply):
+                ind, st = reply["analysis"]["indicators"], reply["analysis"]["structure"]
+                pairs = [("EMA 9", ind["ema"]["9"], tolerance), ("EMA 20", ind["ema"]["20"], tolerance), ("EMA 50", ind["ema"]["50"], tolerance),
+                         ("RSI", ind["rsi"], 0.05 + 1e-9), ("ADX", ind["adx"]["adx"], 0.05 + 1e-9), ("MACD histogram", ind["macd"]["histogram"], 0.005 + 1e-9)]
+                if not all(near(value(name), expected, tol) for name, expected, tol in pairs):
+                    return False
+                equilibrium = (st["dealing_range"] or {}).get("equilibrium")
+                return near(value("Equilibrium"), equilibrium, tolerance) and value("Volatility") == (reply["analysis"]["regime"]["volatility"] or "Not enough candles yet")
+
+            m15a = http("GET", "/api/analysis/M15?limit=600")[1]
+            check("the indicators of M15 are the backend's", wait_for(lambda: indicators_agree(m15a), 15), value("RSI"))
+            page.get_by_role("button", name="H1", exact=True).click()
+            h1a = http("GET", "/api/analysis/H1?limit=600")[1]
+            check("choosing H1 shows the indicators of H1", wait_for(lambda: indicators_agree(h1a), 15), value("RSI"))
+            page.get_by_role("button", name="H4", exact=True).click()
+            check("VWAP is not reported on H4, as the backend says",
+                  http("GET", "/api/analysis/H4?limit=600")[1]["analysis"]["indicators"]["vwap"]["applicable"] is False
+                  and wait_for(lambda: value("VWAP") == "Not reported on this timeframe", 15), value("VWAP"))
+            time.sleep(0.5)
+            page.screenshot(path=str(shots / "analysis.png"), full_page=True)
+
             go(page, "System logs")
             check("the log shows the real startup event", wait_for(lambda: page.get_by_text("system.startup").count() > 0, 10))
             page.get_by_role("button", name="Engage kill switch").click()
@@ -204,6 +463,15 @@ def main():
             go(page, "Overview")
             check("the account needs, and shows, real account data once the token is set",
                   wait_for(lambda: page.get_by_text("Free margin").count() > 0, 15))
+            # the admin token is in the page's memory now: the analysis must still be asked for with a plain GET
+            seen = len(asked)
+            go(page, "Analysis")
+            check("with the admin token set, the Analysis page still asks with GET and no token",
+                  # (the table is looked up inside the wait because the browser's events are only delivered during a call into it)
+                  wait_for(lambda: page.get_by_role("table", name="Bias of each timeframe").count() > 0 and len(asked) > seen + 1, 15)
+                  and all(m == "GET" and "x-admin-token" not in h for m, _, h in asked[seen:]),
+                  (seen, len(asked), [(m, u) for m, u, _ in asked[seen:seen + 3]]))
+            go(page, "Overview")
             check("no browser errors while everything was healthy", not errors, errors[:3])
 
             healthy[0] = False

@@ -59,6 +59,24 @@ describe("the dashboard source", () => {
     expect(notices).toContain("Copyright (c) 2025 TradingView, Inc. https://www.tradingview.com/");
   });
 
+  it("reads the analysis with plain GET requests that carry no admin token", () => {
+    const endpoints = files.find((f) => f.file.endsWith("endpoints.ts"))?.text ?? "";
+    const lines = endpoints.split("\n").filter((l) => l.includes("/api/analysis"));
+    expect(lines).toHaveLength(3);
+    for (const line of lines) {
+      expect(line).toMatch(/request\("GET", /);
+      expect(line).not.toMatch(/token/i);
+    }
+    // a page that only shows the analysis has no reason to know the token
+    const page = files.find((f) => f.file.endsWith("Analysis.tsx"))?.text ?? "";
+    expect(page.length).toBeGreaterThan(0);
+    expect(page).not.toMatch(/useAdminToken|X-Admin-Token/);
+  });
+
+  it("invents no numbers: nothing in the dashboard draws from a random source", () => {
+    for (const { file, text } of files) expect(text, file).not.toMatch(/Math\.random|getRandomValues/);
+  });
+
   it("talks to the backend only through the one request function", () => {
     for (const { file, text } of files) {
       if (file.endsWith("http.ts")) continue;

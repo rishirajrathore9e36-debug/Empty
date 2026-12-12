@@ -11,8 +11,8 @@ Status as of 2026-12-07:
 | 1 | Repository audit and architecture | **done** (documents 01 to 05) |
 | 2 | Backend foundation and database | **done** (see `terminal/README.md` for what is verified) |
 | 3 | MT5 bridge and real market data | **built and tested; partly proven on your real demo account** (connection, fresh ticks and the broker clock seen working; candles from the real terminal and a real disconnect not yet seen) |
-| 4 | Real-time dashboard | **built and tested; not yet opened by you on your real setup** (four live pages, nine honest placeholders) |
-| 5 | Technical analysis and market structure | **built and tested; not yet run on real candles from your terminal** (formulas written down and checked by hand; no chart overlays or dashboard page yet) |
+| 4 | Real-time dashboard | **built and tested; not yet opened by you on your real setup** (five live pages with the Stage 5 Analysis page, nine honest placeholders; a one-command launcher for the Windows laptop and the Mac is in `terminal/SETUP.md`) |
+| 5 | Technical analysis and market structure | **built and tested; not yet run on real candles from your terminal** (formulas written down and checked by hand; drawn on the dashboard's chart and shown on its Analysis page, both checked only against the test double and synthetic candles) |
 | 6 | Macro intelligence | not started |
 | 7 | Claude agent integration | not started |
 | 8 | Strategy engine | not started |
@@ -61,8 +61,9 @@ exit criteria.
 
 ### Stage 4. Real-time dashboard (built; not yet opened by you on your real setup)
 Built in `terminal/frontend` (Vite, React 19, TypeScript 5.9, Tailwind 4, Lightweight Charts 5):
-thirteen pages in the navigation. **Four are wired to real endpoints:** Overview; Live market
-(candlestick chart, price, broker clock, symbol, history fetch); System logs (filters, pause,
+fourteen pages in the navigation. **Five are wired to real endpoints:** Overview; Live market
+(candlestick chart, price, broker clock, symbol, history fetch; since Stage 5 also six kinds of analysis
+mark you tick); Analysis (Stage 5: bias per timeframe, indicators, structure); System logs (filters, pause,
 expand, live from the WebSocket); Settings (admin token, mode, kill switch release, connections).
 **The other nine** (AI agent, Signals, Open positions, Macro, Strategy lab, Backtesting, Risk,
 Journal, Analytics) say "Not available", name the stage that builds them, ask the backend for
@@ -87,11 +88,11 @@ Rules the code and tests hold to:
   the next poll.
 Exit criteria: live candles and activity stream render from the running backend; `npm test` and
 type-check pass; pages with no backend say "not available". Met against the test double behind
-the real bridge: 152 tests, type-check, production build, 15 deliberate breakages caught, and a
-30-check run in a real headless browser against the real backend. **Not met until you open it on
+the real bridge: 273 tests (after Stage 5), type-check, production build, 36 deliberate breakages caught, and a
+52-check run in a real headless browser against the real backend. **Not met until you open it on
 your real setup.**
 Not built, on purpose or for later: a `Host` header allowlist (DNS rebinding, see the README),
-security headers, indicators and chart overlays (Stage 5), checks of small screens and of browsers
+security headers, checks of small screens and of browsers
 other than headless Chromium, and any dashboard-side way to arm live trading (Stage 12 decides).
 
 ### Stage 5. Technical analysis and market structure (built; not yet run on real candles from your terminal)
@@ -112,8 +113,8 @@ written in `docs/indicators.md`.
   are never counted as separate confirmations. Conflicts between timeframes are listed. A setup is an
   M15 liquidity sweep confirmed by an M5 structure break. The summary sentence is chosen from fixed
   templates, so it can only say what the numbers say.
-* **API, read only, no token:** `GET /api/analysis/{timeframe}?limit=` and `GET /api/analysis/mtf?limit=`.
-  Missing candles give `insufficient_data`. Stored candles that fail validation give a 503
+* **API, read only, no token:** `GET /api/analysis/{timeframe}?limit=`, `GET /api/analysis/mtf?limit=` and
+  `GET /api/analysis/{timeframe}/overlay?limit=` (the numbers the chart draws). Missing candles give `insufficient_data`. Stored candles that fail validation give a 503
   `invalid_candles` and are not repaired.
 
 Exit criteria, met: every formula has a test against values worked out by hand (ADX, VWAP and the
@@ -124,10 +125,14 @@ bar after *t* leaves every output at *t* unchanged), a prefix test, and delibera
 of the code that these tests catch.
 Also done: `scripts/mutation_check_analysis.py` damages one formula or rule at a time in a scratch
 copy (a wrong smoothing constant, a close read where a wick is needed, a value taken from a later
-bar, a moved boundary). All 273 damaged copies, including 7 files that read the clock, use random
+bar, a moved boundary). All 286 damaged copies, including 7 files that read the clock, use random
 numbers, open files or import the database, safety, risk or order code, were caught.
-**Not done:** a run on real candles from your terminal (so no comparison with your own chart yet),
-chart overlays, and a dashboard page for this data (those pages still say "Not available").
+**Dashboard side, done:** the Live market chart draws EMAs, swings, BOS and CHoCH, sweeps and equal levels, the dealing range and the previous day and
+week levels when the person ticks them (nothing by default); the Analysis page shows the multi-timeframe report and one timeframe's indicators and
+structure. Both refuse a reply of an unexpected shape, show the backend's warnings, and say when the previous day levels come from an old daily candle.
+Tested in jsdom, with a stand-in for the chart, and in a real headless Chromium that counts the canvas pixels each kind of mark adds (on synthetic candles,
+labelled as such). **Not done:** a run on real candles from your terminal (so no comparison with your own chart yet), and your look at the chart marks on your own
+screen.
 The structure rules are mechanical conventions, written down so they can be checked. They report
 what prices did. They do not say why and they do not predict.
 
@@ -186,8 +191,8 @@ Exit criteria: a written drill checklist signed off by you.
 | ~~A Windows machine that can run MT5, and a VT Markets demo account~~ | Stage 3 | **done**: Windows 11 HP laptop, `VTMarkets-Demo`, Python 3.14 and the MetaTrader5 package work |
 | ~~The exact gold symbol name and the server time zone~~ | Stage 3 | **done**: `XAUUSD-VIP`. The zone is measured by the system (about UTC+2 in winter); your `--check` output confirms it |
 | ~~Run the bridge on the laptop and the backend on the Mac and send back the `--check` output and `/api/market/status`~~ | Stage 3 proof | **done** on 2026-12-03: connected, fresh ticks, broker clock measured |
-| **Open the dashboard on the Mac** (`terminal/README.md`, "The dashboard") with the bridge running, look at Overview, Live market, System logs and Settings, press the kill switch once and release it in Settings, and tell me what is wrong, confusing or missing | Stage 4 proof | the only way to see the dashboard on your real data, your time zone and your screen |
-| **Compare the analysis with your own chart** once the backend has stored real candles: open `http://127.0.0.1:8000/api/analysis/H1` and `/api/analysis/mtf`, and tell me where a number or a level disagrees with what you see (RSI, EMA, a swing, the M15 sweep) | Stage 5 proof | the formulas are tested against hand-worked values, not against your terminal. Only you can say whether the definitions match how you read the chart |
+| **Open the dashboard on the Mac** (the quickest way is `terminal/SETUP.md`: one launcher on each laptop) with the bridge running, look at Overview, Live market (tick the six boxes under "Analysis on the chart"), Analysis, System logs and Settings, press the kill switch once and release it in Settings, and tell me what is wrong, confusing or missing | Stage 4 proof | the only way to see the dashboard on your real data, your time zone and your screen |
+| **Compare the analysis with your own chart** once the backend has stored real candles: open the dashboard's Analysis page (or `http://127.0.0.1:8000/api/analysis/H1` and `/api/analysis/mtf`), and tell me where a number, a level or a mark on the chart disagrees with what you see (RSI, EMA, a swing, the M15 sweep) | Stage 5 proof | the formulas are tested against hand-worked values, not against your terminal. Only you can say whether the definitions match how you read the chart |
 | Macro data providers and API keys | Stage 6 | no provider is chosen yet; none will be invented |
 | Anthropic API key and model | Stage 7 | the agent calls the Claude API |
 | Your risk profile numbers (risk per trade, daily and weekly loss, drawdown, open positions) | Stage 9 | defaults will be conservative placeholders marked as such |

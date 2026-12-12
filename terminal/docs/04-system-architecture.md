@@ -19,7 +19,7 @@ design, labelled with the stage that builds it. Nothing here claims behaviour th
 
 | container | runs on | job | stage |
 | --- | --- | --- | --- |
-| `frontend` | browser on the Mac | thirteen-page dashboard (React, TypeScript, Tailwind, Lightweight Charts) | 4 (**built**: four live pages and nine "Not available" placeholders; the backend serves it when `GT_FRONTEND_DIR` is set; section 12) |
+| `frontend` | browser on the Mac | fourteen-page dashboard (React, TypeScript, Tailwind, Lightweight Charts) | 4 (**built**: five live pages, including the Stage 5 Analysis page, and nine "Not available" placeholders; the backend serves it when `GT_FRONTEND_DIR` is set; section 12) |
 | `backend` | Mac, native or Docker | modular monolith: API, WebSocket, analysis, agent, risk, execution | 2 (skeleton, safety kernel, events **built**), 3 (market data **built**), 5 (analysis **built**, section 13) |
 | `postgres` | Docker | system of record | 2 (compose file written, **not run**) |
 | `redis` | Docker | tick cache and fan-out between processes | 3 (declared, off by default) |
@@ -48,7 +48,7 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
     scripts/smoke_market.py       real backend + real bridge process, MT5 test double behind it
     scripts/fake_mt5_bridge.py    TEST HARNESS: the real bridge on top of the MT5 test double
     scripts/smoke_dashboard.py    real backend + real bridge process + real headless Chromium
-    scripts/mutation_check_frontend.py  breaks the dashboard in 15 ways, expects the tests to fail
+    scripts/mutation_check_frontend.py  breaks the dashboard in 36 ways, expects the tests to fail
     scripts/export_openapi.py     writes or checks the OpenAPI copy that the dashboard's types come from
     scripts/third_party_notices.py  writes the licence notices shipped with the dashboard
     backend/
@@ -385,12 +385,13 @@ What each part asks the backend for:
 | every page (top bar, kill switch) | `GET /api/health`, `/api/safety`, `/api/market/status`, `/api/market/tick`; `GET /api/events` once (newest 300), then `WS /ws/activity?since=<last_seq>` | health 5 s, safety 4 s, status 4 s, tick 1.5 s. Also at once when a `safety.*` or `marketdata.*` event arrives |
 | kill switch button | `POST /api/safety/kill-switch/engage`, no token | on click |
 | Overview | `GET /api/market/account` with the admin token, only after a token has been entered | 10 s |
-| Live market | `GET /api/market/candles?timeframe=&limit=600`, `GET /api/market/symbol`; `POST /api/market/candles/sync` with the token (a button) | candles 5 s, symbol 60 s |
+| Live market | `GET /api/market/candles?timeframe=&limit=600`, `GET /api/market/symbol`; `POST /api/market/candles/sync` with the token (a button). Only while at least one kind of mark is ticked: `GET /api/analysis/{timeframe}/overlay?limit=600` (no token) | candles 5 s, symbol 60 s, overlay 10 s |
+| Analysis | `GET /api/analysis/mtf?limit=600`, `GET /api/analysis/{timeframe}?limit=600` for the chosen timeframe, `GET /api/market/symbol` (all GET, no token) | all timeframes 15 s, one timeframe 10 s |
 | System logs | nothing of its own: it shows the list that the stream keeps (newest 1000) | live |
 | Settings | `POST /api/safety/mode` and `POST /api/safety/kill-switch/release` with the token (buttons) | on click |
 | the nine pages with no backend yet | nothing | none |
 
-A test walks all thirteen pages and fails if the dashboard asks for an address that is not an
+A test walks all fourteen pages and fails if the dashboard asks for an address that is not an
 operation in the backend's OpenAPI document, or changes anything on the server merely by looking.
 
 How data is shown (each rule has a test):
@@ -445,8 +446,9 @@ answer (`analysis.parameters` for one timeframe, `analysis_parameters` for the m
 | --- | --- |
 | `GET /api/analysis/{timeframe}?limit=` (1 to 5000, default 500) | every indicator, the structure and the volatility regime as they stood at the close of the newest stored candle of that timeframe. `status` is `ok` or `insufficient_data` |
 | `GET /api/analysis/mtf?limit=` | one bias per timeframe, the weighted overall view, conflicts between timeframes, the M15 sweep with its M5 confirmation, the previous day and week levels, and fixed-template assessment text |
+| `GET /api/analysis/{timeframe}/overlay?limit=` | the numbers the dashboard chart draws, from the same stored candles and the same code as the analysis: each candle's time, one list of EMA values per period (`null` until computable), the confirmed swings, structure breaks, liquidity sweeps, equal levels, the dealing range and the previous day and week levels (with `days_back`, how many broker days the daily candle is before the analysed candle). Candles that fail validation give 503 `invalid_candles`, never a drawing |
 
-Both are read only and need no token, like the other read endpoints. `GT_MTF_WEIGHTS` sets how much each
+All three are read only and need no token, like the other read endpoints. `GT_MTF_WEIGHTS` sets how much each
 timeframe counts (default D1 0.30, H4 0.25, H1 0.20, M15 0.15, M5 0.10).
 
 What it does when data is missing or wrong (never a guess):
@@ -475,5 +477,8 @@ nine fixed templates, so it can only say what the numbers say.
 
 Nothing here approves, sizes or sends an order, and the layering test gives `analysis` no import path to
 the risk engine, the execution side, the safety kernel or the AI side. The risk engine (Stage 9) is not built
-yet. **Not built:** chart overlays and a dashboard page for this data (the dashboard's Stage 5
-placeholders still say "Not available"), and a run over a long history of real broker candles.
+yet. The dashboard draws this data on the Live market chart (six kinds of mark, each ticked by the person, nothing
+by default) and shows it on its Analysis page; it holds no analysis logic of its own and refuses a reply whose
+shape it does not recognise. If the newest complete daily candle is more than 4 days before the analysed candle the
+page says the previous day levels are out of date and the chart labels the day lines with their age. **Not done:** a
+run over a long history of real broker candles, and a look at the chart marks by you on your own screen.

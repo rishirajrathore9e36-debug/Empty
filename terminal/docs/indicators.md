@@ -280,7 +280,7 @@ Nothing in this stage has been tuned on market data.
 
 - **Not real-market validated yet.** The rules are tested on hand-built price paths, random walks and an independent
   implementation (the legacy RSI and ATR, numpy for Bollinger). They have not yet been run over a long history of real
-  broker candles from the terminal, and no dashboard chart overlay exists for them yet.
+  broker candles from the terminal. The dashboard draws them (Live market chart, Analysis page) but that has only been checked against the test double and synthetic candles.
 - **Definitions vary.** Order blocks, fair value gaps, liquidity sweeps, BOS and CHoCH have no single standard
   definition. The ones above are mechanical choices. Other platforms will show different levels under the same names.
 - **Tick volume.** VWAP uses the broker's tick volume and the UTC day. Treat it as an approximation.
@@ -293,7 +293,7 @@ Nothing in this stage has been tuned on market data.
   in `warnings` and `assumed_offset_bars`.
 - **Not decisions.** Nothing here approves, sizes or sends an order. The analysis has no import path to the risk engine,
   the execution side, the safety kernel or the AI side (`tests/test_layering.py`). The risk engine and execution are not
-  built yet, so nothing yet reads these numbers except the two read-only endpoints.
+  built yet, so nothing yet reads these numbers except the three read-only endpoints (one timeframe, all timeframes, and the chart overlay) and the dashboard pages that show them.
 
 ## Where each rule is tested
 

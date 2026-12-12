@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Bar } from "../src/api/types";
 import { BAR_COLORS, planUpdate, toChartBar, type ChartBar } from "../src/lib/bars";
 import { filterEvents, mergeEvents } from "../src/lib/events";
-import { fmtAge, fmtMoney, fmtOffset, fmtPrice } from "../src/lib/format";
+import { fmtAge, fmtBarsAgo, fmtDaysBefore, fmtMoney, fmtOffset, fmtPrice, fmtScore, fmtShare } from "../src/lib/format";
 import { parseEvent } from "../src/api/types";
 import { event } from "./fixtures";
 
@@ -35,6 +35,40 @@ describe("formatting", () => {
   it("money without a currency still has two decimals", () => {
     expect(fmtMoney(5, null)).toBe("5.00");
     expect(fmtMoney(10000, "USD")).toContain("10,000.00");
+  });
+
+  it("how long ago a candle was reads plainly, in the singular when it is one", () => {
+    expect(fmtBarsAgo(0)).toBe("on the newest candle");
+    expect(fmtBarsAgo(1)).toBe("1 candle ago");
+    expect(fmtBarsAgo(2)).toBe("2 candles ago");
+    expect(fmtBarsAgo(29)).toBe("29 candles ago");
+  });
+
+  it("how far a daily candle is from the analysed one reads plainly, in the singular when it is one", () => {
+    expect(fmtDaysBefore(1)).toBe("1 day before");
+    expect(fmtDaysBefore(3)).toBe("3 days before");
+    expect(fmtDaysBefore(612)).toBe("612 days before");
+  });
+
+  it("scores carry their sign, and a score that rounds to zero has none", () => {
+    expect(fmtScore(1 / 3)).toBe("+0.33");
+    expect(fmtScore(-0.0333)).toBe("-0.03");
+    expect(fmtScore(-2 / 3)).toBe("-0.67");
+    expect(fmtScore(1)).toBe("+1.00");
+    expect(fmtScore(-1)).toBe("-1.00");
+    expect(fmtScore(0)).toBe("0.00");
+    // never "-0.00" and never "+0.00": a score that rounds to nothing is shown as nothing
+    expect(fmtScore(-0.001)).toBe("0.00");
+    expect(fmtScore(0.004)).toBe("0.00");
+    expect(fmtScore(-0)).toBe("0.00");
+  });
+
+  it("shares are whole percentages", () => {
+    expect(fmtShare(0)).toBe("0%");
+    expect(fmtShare(0.4)).toBe("40%");
+    expect(fmtShare(0.333)).toBe("33%");
+    expect(fmtShare(0.666)).toBe("67%");
+    expect(fmtShare(1)).toBe("100%");
   });
 });
 

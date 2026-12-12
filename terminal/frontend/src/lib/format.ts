@@ -63,3 +63,22 @@ export function fmtMoney(n: number, currency: string | null): string {
   const plain = n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return currency ? `${plain} ${currency}` : plain;
 }
+
+/** "on the newest candle", "1 candle ago", "29 candles ago". */
+export function fmtBarsAgo(n: number): string {
+  if (n === 0) return "on the newest candle";
+  return n === 1 ? "1 candle ago" : `${n} candles ago`;
+}
+
+/** A score between -1 and 1 with its sign: +0.33, -0.03 and 0.00 (never -0.00). */
+export function fmtScore(n: number): string {
+  const text = n.toFixed(2);
+  const rounded = Number(text);
+  return rounded > 0 ? `+${text}` : rounded === 0 ? "0.00" : text;
+}
+
+/** "1 day before", "3 days before": how far a daily candle is from the candle that was analysed. */
+export const fmtDaysBefore = (n: number): string => `${n} ${n === 1 ? "day" : "days"} before`;
+
+/** A share between 0 and 1 as a whole percentage. */
+export const fmtShare = (n: number): string => `${Math.round(n * 100)}%`;

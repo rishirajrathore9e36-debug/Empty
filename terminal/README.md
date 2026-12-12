@@ -17,28 +17,31 @@ price, a figure or a candle that the backend did not send.
 | 2 | backend foundation: database, event log, WebSocket, safety kernel, pinned legacy adapter | done and tested |
 | 3 | read-only MT5 bridge, real ticks and candles, broker-clock correction, freshness, disconnect detection | built and tested. **Partly proven on your real VT Markets demo account (2026-12-03):** the bridge on your laptop and the backend on your Mac gave a connected state, fresh real ticks and a measured broker-clock offset of +2 hours. Not yet seen on real hardware: candles stored from the real terminal, unplugging the network, a market close |
 | 4 | real-time dashboard: overview, live market with a candlestick chart, system logs, settings; nine more pages that say "Not available" until their stage | built and tested (below). **Not yet opened by you on your real setup** |
-| 5 | technical analysis and market structure: EMA, RSI, MACD, ATR, Bollinger, Stochastic, ADX, VWAP; swings, BOS, CHoCH, fair value gaps, order blocks, liquidity sweeps, premium and discount, previous day and week levels; a multi-timeframe report; two read-only endpoints | built and tested (below). **Not yet run on real candles from your terminal, and no chart overlays or dashboard page for it yet** |
+| 5 | technical analysis and market structure: EMA, RSI, MACD, ATR, Bollinger, Stochastic, ADX, VWAP; swings, BOS, CHoCH, fair value gaps, order blocks, liquidity sweeps, premium and discount, previous day and week levels; a multi-timeframe report; three read-only endpoints (one timeframe, all timeframes, and the numbers behind the chart overlay). The dashboard draws it on the Live market chart, six kinds of mark you tick, and has an Analysis page | built and tested (below). **Not yet run on real candles from your terminal, and the chart marks have not been seen by you on your screen** |
 | 6 to 12 | macro, Claude agent, strategies, independent risk, paper execution, backtesting, live execution | not started |
 
 Start with `docs/05-roadmap.md`: it lists the stages and what is needed from you next.
 
-## What was verified (2026-12-07, unless a row says otherwise)
+## What was verified (2026-12-12, unless a row says otherwise)
 
 | check | how to re-run | result |
 | --- | --- | --- |
 | the original 315 tests, including the repo-wide no-em-dash rule | `python3 -m unittest discover -s tests` (repo root) | pass |
-| backend tests | `cd terminal/backend && python3 -m pytest` | 746 pass (388 before Stage 5, 358 added by it) |
+| backend tests | `cd terminal/backend && python3 -m pytest` | 800 pass |
 | legacy scripts are the audited bytes | `python3 terminal/scripts/pin_legacy.py --check` | all 11 match |
 | 52 deliberate breakages of safeguards (kill switch ignored, token not compared, live mode selectable without the server flag, broker time not corrected to UTC, a forming candle stored, an unsigned bridge reply accepted, the bridge answering POST or skipping its signature check, ...) | `python3 terminal/scripts/mutation_check.py` (about 25 minutes now that the suite is larger, with two `--shard=I/2` parts side by side) | the suite caught all 52 (re-run 2026-12-07, after the Stage 4 and Stage 5 changes to the backend's settings and app files) |
-| 273 deliberate breakages of the technical analysis: a wrong smoothing constant, a close read where a wick is needed, a value taken from a later bar, a flipped sign, a boundary moved by one; plus 7 files that read the clock, use random numbers, open files or import the database, safety, risk or order code | `python3 terminal/scripts/mutation_check_analysis.py` (several minutes; `--shard=I/N` runs parts side by side) | the tests caught all 273 |
+| 286 deliberate breakages of the technical analysis and of the chart overlay numbers: a wrong smoothing constant, a close read where a wick is needed, a value taken from a later bar, a flipped sign, a boundary moved by one; plus 7 files that read the clock, use random numbers, open files or import the database, safety, risk or order code | `python3 terminal/scripts/mutation_check_analysis.py` (several minutes; `--shard=I/N` runs parts side by side) | the tests caught all 286 and all 7 files (run 2026-12-12, in three parts) |
 | a real uvicorn process with a real WebSocket client, including a real restart | `pip install websockets`, then `python3 terminal/scripts/smoke_server.py` | 19 of 19 |
 | the real backend and the real `gt_bridge.py` as separate processes over real sockets, **with the MT5 test double behind the bridge**: time correction, candles in the database, unplugging and replugging the bridge, clean shutdown | `pip install -e "terminal/backend[dev,ws]"`, then `python3 terminal/scripts/smoke_market.py` | 21 of 21 |
-| dashboard unit and component tests, in jsdom against a pretend backend | `cd terminal/frontend && npm install && npm test` | 152 pass |
+| dashboard unit and component tests, in jsdom against a pretend backend | `cd terminal/frontend && npm install && npm test` | 273 pass (15 files). The chart itself is replaced by a stand-in in these tests, so what is really drawn on it is checked only by the real-browser run below |
 | dashboard type check and production build | `npm run build` (in `terminal/frontend`) | pass |
 | the dashboard's API types match the backend's OpenAPI document | `python3 terminal/scripts/export_openapi.py --check` | up to date |
 | the licence notices shipped with the dashboard match the installed libraries | `python3 terminal/scripts/third_party_notices.py --check` | up to date |
-| 15 deliberate breakages of the dashboard (live modes made clickable, an old price kept after an error, the admin token sent when there is none, candles drawn under the wrong timeframe, the chart's TradingView logo switched off, ...) | `python3 terminal/scripts/mutation_check_frontend.py` (a few minutes) | the tests caught all 15 (run 2026-12-04; the dashboard's own source has not changed since, only its generated API types) |
-| the real backend and the real `gt_bridge.py` (MT5 test double behind it) **driven by a real headless Chromium**: thirteen pages, live price and chart, the activity stream, the kill switch from the header, token gating, unplugging and replugging the bridge, reload | `pip install playwright && playwright install chromium`, `npm run build`, then `python3 terminal/scripts/smoke_dashboard.py <screenshot folder>` | 30 of 30 |
+| 36 deliberate breakages of the dashboard (live modes made clickable, an old price kept after an error, the admin token sent when there is none, candles drawn under the wrong timeframe, the chart's TradingView logo switched off, the Analysis page showing another timeframe's numbers, a mark drawn above the wrong candle, previous day levels from a weeks-old daily candle called normal, ...) | `python3 terminal/scripts/mutation_check_frontend.py` (a few minutes) | the tests caught all 36 (run 2026-12-12; the dashboard's source was restored and compared afterwards) |
+| the real backend and the real `gt_bridge.py` (MT5 test double behind it) **driven by a real headless Chromium**: fourteen pages, live price and chart, each kind of analysis mark on the chart (counted in canvas pixels before and after ticking it, and removed again by unticking), the Analysis page compared with the backend's own numbers, the activity stream, the kill switch from the header, token gating, unplugging and replugging the bridge, reload. The test double only has flat constant prices, so this run writes **synthetic** seeded random-walk candles for D1, H4, H1 and M15 into its throw-away database (labelled as not broker data) so that there is something to analyse | `pip install playwright && playwright install chromium`, `npm run build`, then `python3 terminal/scripts/smoke_dashboard.py <screenshot folder>` | 52 of 52 |
+| the setup launcher `terminal/gold.py` (for the Windows laptop and the Mac, see `SETUP.md`): what it accepts and refuses, what it writes, that no secret is printed or put in a command line, that it refuses an account that is not a demo | `cd terminal/backend && python3 -m pytest tests/test_launcher.py` | 39 pass |
+| the same launcher with real processes: `gold.py bridge` against the MT5 test double, then `gold.py terminal` making a private Python environment, installing the backend, serving the dashboard with market data flowing, a second run reusing the saved settings, Ctrl+C shutdown | `python3 terminal/scripts/smoke_launcher.py` | 29 of 29. **Not covered: the Windows firewall command, the real MetaTrader5 package and a real broker; those run first on your laptop** |
+| the recorded analysis replies the dashboard tests use match what the backend code produces now | `python3 terminal/scripts/record_analysis_fixtures.py --check` | up to date |
 
 The backend tests cover: settings validation; the persisted, append-only event log; every branch
 of the order guard (mode, venue, server flag, arming, account kind, approval, kill switch, fail
@@ -215,11 +218,19 @@ Send the token as the `X-Admin-Token` header.
   test: `docs/indicators.md`, "Known limits"). Not yet seen on real data.
 * **numpy is a development dependency only.** It is used by the tests as a cross-check. The
   analysis package itself imports only the standard library.
-* **The dashboard shows only what Stages 2 and 3 provide.** Nine of its thirteen pages (AI agent,
+* **The dashboard shows what Stages 2, 3 and 5 provide.** Nine of its fourteen pages (AI agent,
   Signals, Open positions, Macro, Strategy lab, Backtesting, Risk, Journal, Analytics) are
   placeholders that say "Not available" and name the stage that builds them. They request nothing
-  from the backend. Performance figures and positions do not exist yet and are not drawn. The Stage 5
-  indicators exist in the backend, but the dashboard does not draw them or any chart overlay yet.
+  from the backend. Performance figures and positions do not exist yet and are not drawn. Entry and exit
+  markers and stop-loss and take-profit lines need the execution service (Stage 10) and say so on the
+  Live market page.
+* **What the chart marks mean is a convention, and old levels are labelled.** The Analysis page and the
+  chart's previous day and week lines are only as current as the newest complete daily candle that is
+  stored. If that candle is more than 4 days before the analysed candle (a normal weekend is 1 to 3
+  days, a long one 4), the page says the levels are out of date and the chart labels the day lines "(N
+  days old)". The real-browser run happened to show it: its flat fake M1 and M5 candles are from 2026
+  and its synthetic higher timeframes are from 2024, so the Analysis page there reports levels 974
+  days old.
 * **The dashboard has been checked only in headless Chromium at desktop width (1440 by 900)**,
   against the MT5 test double behind the real bridge. You have not yet opened it on your real
   setup. Other browsers, small screens and sessions left open for many hours are unchecked.
@@ -292,6 +303,10 @@ With the bridge running and candles stored (see "Market data quick start"), open
 * `http://127.0.0.1:8000/api/analysis/H1`: every indicator, the market structure and the
   volatility regime as of the close of the newest stored H1 candle. Any value that needs more
   candles than are stored is `null`.
+* `http://127.0.0.1:8000/api/analysis/H1/overlay`: the numbers the chart draws (EMA values per candle,
+  swings, breaks, sweeps, equal levels, the dealing range, the previous day and week levels). It is
+  read only like the others and answers 503 `invalid_candles` instead of drawing from candles it cannot
+  trust.
 * `http://127.0.0.1:8000/api/analysis/mtf`: one bias per timeframe (D1, H4, H1, M15, M5), the
   weighted overall view, conflicts between timeframes, the M15 sweep with its M5 confirmation and
   the previous day and week levels.
@@ -308,7 +323,8 @@ Nothing is guessed. The formulas are in `docs/indicators.md`.
    logs and Settings, and tell me what is wrong, confusing or missing (a screenshot of each helps).
    Press **Engage kill switch** once, then release it in Settings with your admin token, to see it
    work. Also tell me whether the chart shows real candles with the right times in your zone.
-2. **Stage 5, once the backend has stored real candles:** open `/api/analysis/H1` and
+2. **Stage 5, once the backend has stored real candles:** on the dashboard's Live market page tick the
+   six boxes under "Analysis on the chart", open the Analysis page, and open `/api/analysis/H1` and
    `/api/analysis/mtf` and compare a few numbers with your own chart (RSI, an EMA, the last swing
    high and low, the M15 sweep). Tell me which ones do not match what you see.
 3. Which macro data providers and API keys to use (Stage 6).

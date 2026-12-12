@@ -77,7 +77,7 @@ each change is listed.
 | Legacy adapter | pinned, path-based loading and oracles | **2 (done)** |
 | MT5 bridge | Windows-side service owning the only MT5 session; signed requests; its own hard limits | 3 |
 | Market-data service | freshness validation, server-time normalisation, candles, spread, staleness states | 3 |
-| Frontend | thirteen pages, live chart, activity stream, settings | 4 |
+| Frontend | fourteen pages, live chart, activity stream, settings; Stage 5 adds the Analysis page and chart marks | 4, 5 |
 | Indicator and structure engine | all indicators and Smart Money Concepts, documented formulas, tests | 5 |
 | Multi-timeframe module | weighted, configurable, conflict reporting | 5 |
 | Macro engine | provider interface, calendar, yields, dollar, volatility, event restrictions | 6 |

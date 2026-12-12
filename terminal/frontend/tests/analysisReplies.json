@@ -1,0 +1,2538 @@
+{
+ "_about": "Replies of the real backend code on SYNTHETIC candles (a seeded random walk). Not broker data. Written by scripts/record_analysis_fixtures.py; do not edit by hand.",
+ "analysis_empty": {
+  "symbol": "XAUUSD",
+  "timeframe": "M15",
+  "bars_used": 0,
+  "assumed_offset_bars": 0,
+  "status": "insufficient_data",
+  "warnings": [
+   "no candles stored for this timeframe"
+  ],
+  "analysis": null
+ },
+ "mtf_empty": {
+  "symbol": "XAUUSD",
+  "data": {
+   "M5": {
+    "bars": 0,
+    "assumed_offset_bars": 0
+   },
+   "M15": {
+    "bars": 0,
+    "assumed_offset_bars": 0
+   },
+   "H1": {
+    "bars": 0,
+    "assumed_offset_bars": 0
+   },
+   "H4": {
+    "bars": 0,
+    "assumed_offset_bars": 0
+   },
+   "D1": {
+    "bars": 0,
+    "assumed_offset_bars": 0
+   }
+  },
+  "analysis_parameters": {
+   "ema_periods": [
+    9,
+    20,
+    50,
+    100,
+    200
+   ],
+   "rsi_period": 14,
+   "macd": [
+    12,
+    26,
+    9
+   ],
+   "atr_period": 14,
+   "bollinger_period": 20,
+   "bollinger_k": 2.0,
+   "stochastic": [
+    14,
+    3,
+    3
+   ],
+   "adx_period": 14,
+   "swing_strength": 3,
+   "eq_tolerance_atr": 0.1,
+   "eq_lookback_bars": 200,
+   "fvg_min_atr": 0.1,
+   "breakout_window": 20,
+   "breakout_fail_bars": 3,
+   "vol_mean_window": 50,
+   "vol_expansion": 1.25,
+   "vol_contraction": 0.75,
+   "recent_bars": 50,
+   "listed": 5
+  },
+  "as_of": null,
+  "timeframes": {
+   "D1": {
+    "timeframe": "D1",
+    "role": "overall direction",
+    "weight": 0.3,
+    "status": "insufficient_data",
+    "bars_used": 0,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": null,
+    "reason": "no candles stored for this timeframe"
+   },
+   "H4": {
+    "timeframe": "H4",
+    "role": "major structure and price zones",
+    "weight": 0.25,
+    "status": "insufficient_data",
+    "bars_used": 0,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": null,
+    "reason": "no candles stored for this timeframe"
+   },
+   "H1": {
+    "timeframe": "H1",
+    "role": "intraday bias",
+    "weight": 0.2,
+    "status": "insufficient_data",
+    "bars_used": 0,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": null,
+    "reason": "no candles stored for this timeframe"
+   },
+   "M15": {
+    "timeframe": "M15",
+    "role": "setup identification",
+    "weight": 0.15,
+    "status": "insufficient_data",
+    "bars_used": 0,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": null,
+    "reason": "no candles stored for this timeframe"
+   },
+   "M5": {
+    "timeframe": "M5",
+    "role": "entry confirmation",
+    "weight": 0.1,
+    "status": "insufficient_data",
+    "bars_used": 0,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": null,
+    "reason": "no candles stored for this timeframe"
+   }
+  },
+  "overall": {
+   "bias": "insufficient_data",
+   "score": null,
+   "agreement": null,
+   "timeframes_used": []
+  },
+  "aligned": false,
+  "conflicts": [],
+  "setup": {
+   "timeframe": "M15",
+   "confirm_timeframe": "M5",
+   "lookback_bars": 12,
+   "direction": null,
+   "sweep": null,
+   "confirmation": null,
+   "status": "unavailable"
+  },
+  "assessment": {
+   "code": "insufficient_data",
+   "text": "Not enough stored candles to judge a bias."
+  },
+  "levels": null,
+  "warnings": [
+   "D1: no candles stored",
+   "H4: no candles stored",
+   "H1: no candles stored",
+   "M15: no candles stored",
+   "M5: no candles stored"
+  ],
+  "parameters": {
+   "weights": {
+    "D1": 0.3,
+    "H4": 0.25,
+    "H1": 0.2,
+    "M15": 0.15,
+    "M5": 0.1
+   },
+   "setup_timeframe": "M15",
+   "confirm_timeframe": "M5",
+   "setup_lookback_bars": 12,
+   "bias_threshold": 0.4,
+   "min_families": 2,
+   "rsi_bull": 55.0,
+   "rsi_bear": 45.0,
+   "adx_trending": 25.0
+  }
+ },
+ "overlay_empty": {
+  "symbol": "XAUUSD",
+  "timeframe": "M15",
+  "bars_used": 0,
+  "assumed_offset_bars": 0,
+  "status": "insufficient_data",
+  "warnings": [
+   "no candles stored for this timeframe"
+  ],
+  "overlay": null
+ },
+ "analysis_warmup": {
+  "symbol": "XAUUSD",
+  "timeframe": "M15",
+  "bars_used": 12,
+  "assumed_offset_bars": 0,
+  "status": "ok",
+  "warnings": [],
+  "analysis": {
+   "as_of": {
+    "index": 11,
+    "time": 1712965500,
+    "close_time": 1712966400
+   },
+   "bars_used": 12,
+   "close": 1991.192009952369,
+   "indicators": {
+    "ema": {
+     "9": 1996.9891209523892,
+     "20": null,
+     "50": null,
+     "100": null,
+     "200": null
+    },
+    "rsi": null,
+    "macd": {
+     "macd": null,
+     "signal": null,
+     "histogram": null
+    },
+    "atr": {
+     "wilder": null,
+     "sma": null
+    },
+    "bollinger": {
+     "middle": null,
+     "upper": null,
+     "lower": null,
+     "percent_b": null,
+     "bandwidth": null
+    },
+    "stochastic": {
+     "k": null,
+     "d": null
+    },
+    "adx": {
+     "adx": null,
+     "plus_di": null,
+     "minus_di": null
+    },
+    "vwap": {
+     "value": 1998.2939519705646,
+     "applicable": true,
+     "basis": "tick volume, restarts at 00:00 UTC"
+    }
+   },
+   "structure": {
+    "state": null,
+    "pattern": null,
+    "trend": null,
+    "last_swing_high": {
+     "index": 6,
+     "time": 1712961000,
+     "price": 2008.8148625352057,
+     "confirmed_at": 9
+    },
+    "last_swing_low": {
+     "index": 4,
+     "time": 1712959200,
+     "price": 1990.230022825156,
+     "confirmed_at": 7
+    },
+    "last_break": null,
+    "recent_breaks": [],
+    "dealing_range": {
+     "high": 2008.8148625352057,
+     "low": 1990.230022825156,
+     "equilibrium": 1999.522442680181,
+     "position": 0.05176192758298521,
+     "zone": "discount"
+    },
+    "open_fair_value_gaps": [],
+    "open_order_blocks": [],
+    "recent_sweeps": [],
+    "equal_levels": []
+   },
+   "regime": {
+    "volatility": null,
+    "atr_ratio": null,
+    "breakout": null,
+    "failed_breakout": null
+   },
+   "parameters": {
+    "ema_periods": [
+     9,
+     20,
+     50,
+     100,
+     200
+    ],
+    "rsi_period": 14,
+    "macd": [
+     12,
+     26,
+     9
+    ],
+    "atr_period": 14,
+    "bollinger_period": 20,
+    "bollinger_k": 2.0,
+    "stochastic": [
+     14,
+     3,
+     3
+    ],
+    "adx_period": 14,
+    "swing_strength": 3,
+    "eq_tolerance_atr": 0.1,
+    "eq_lookback_bars": 200,
+    "fvg_min_atr": 0.1,
+    "breakout_window": 20,
+    "breakout_fail_bars": 3,
+    "vol_mean_window": 50,
+    "vol_expansion": 1.25,
+    "vol_contraction": 0.75,
+    "recent_bars": 50,
+    "listed": 5
+   }
+  }
+ },
+ "overlay_warmup": {
+  "symbol": "XAUUSD",
+  "timeframe": "M15",
+  "bars_used": 12,
+  "assumed_offset_bars": 0,
+  "status": "ok",
+  "warnings": [
+   "D1: no candles stored, so there are no previous day or week levels"
+  ],
+  "overlay": {
+   "times": [
+    1712955600,
+    1712956500,
+    1712957400,
+    1712958300,
+    1712959200,
+    1712960100,
+    1712961000,
+    1712961900,
+    1712962800,
+    1712963700,
+    1712964600,
+    1712965500
+   ],
+   "ema": {
+    "9": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1998.7326778171118,
+     1999.1894603718088,
+     1998.438398702394,
+     1996.9891209523892
+    ],
+    "20": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "50": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "100": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "200": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "swings": [
+    {
+     "kind": "low",
+     "time": 1712959200,
+     "price": 1990.230022825156,
+     "confirmed_time": 1712961900
+    },
+    {
+     "kind": "high",
+     "time": 1712961000,
+     "price": 2008.8148625352057,
+     "confirmed_time": 1712963700
+    }
+   ],
+   "breaks": [],
+   "sweeps": [],
+   "dealing_range": {
+    "high": 2008.8148625352057,
+    "low": 1990.230022825156,
+    "equilibrium": 1999.522442680181,
+    "zone": "discount"
+   },
+   "equal_levels": [],
+   "levels": null
+  }
+ },
+ "mtf_partial": {
+  "symbol": "XAUUSD",
+  "data": {
+   "M5": {
+    "bars": 0,
+    "assumed_offset_bars": 0
+   },
+   "M15": {
+    "bars": 12,
+    "assumed_offset_bars": 0
+   },
+   "H1": {
+    "bars": 20,
+    "assumed_offset_bars": 0
+   },
+   "H4": {
+    "bars": 0,
+    "assumed_offset_bars": 0
+   },
+   "D1": {
+    "bars": 0,
+    "assumed_offset_bars": 0
+   }
+  },
+  "analysis_parameters": {
+   "ema_periods": [
+    9,
+    20,
+    50,
+    100,
+    200
+   ],
+   "rsi_period": 14,
+   "macd": [
+    12,
+    26,
+    9
+   ],
+   "atr_period": 14,
+   "bollinger_period": 20,
+   "bollinger_k": 2.0,
+   "stochastic": [
+    14,
+    3,
+    3
+   ],
+   "adx_period": 14,
+   "swing_strength": 3,
+   "eq_tolerance_atr": 0.1,
+   "eq_lookback_bars": 200,
+   "fvg_min_atr": 0.1,
+   "breakout_window": 20,
+   "breakout_fail_bars": 3,
+   "vol_mean_window": 50,
+   "vol_expansion": 1.25,
+   "vol_contraction": 0.75,
+   "recent_bars": 50,
+   "listed": 5
+  },
+  "as_of": 1712966400,
+  "timeframes": {
+   "D1": {
+    "timeframe": "D1",
+    "role": "overall direction",
+    "weight": 0.3,
+    "status": "insufficient_data",
+    "bars_used": 0,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": null,
+    "reason": "no candles stored for this timeframe"
+   },
+   "H4": {
+    "timeframe": "H4",
+    "role": "major structure and price zones",
+    "weight": 0.25,
+    "status": "insufficient_data",
+    "bars_used": 0,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": null,
+    "reason": "no candles stored for this timeframe"
+   },
+   "H1": {
+    "timeframe": "H1",
+    "role": "intraday bias",
+    "weight": 0.2,
+    "status": "insufficient_data",
+    "bars_used": 20,
+    "as_of": {
+     "index": 19,
+     "time": 1712962800,
+     "close_time": 1712966400
+    },
+    "close": 1982.6216304313732,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": {
+     "trend": {
+      "vote": null,
+      "members": {}
+     },
+     "momentum": {
+      "vote": -1,
+      "members": {
+       "rsi": -1,
+       "stochastic": -1
+      }
+     },
+     "structure": {
+      "vote": null,
+      "members": {}
+     }
+    },
+    "trend_strength": {
+     "adx": null,
+     "trending": null
+    },
+    "volatility": null,
+    "structure": {
+     "state": null,
+     "trend": null,
+     "last_break": null
+    },
+    "premium_discount": null,
+    "reason": "fewer than 2 families could vote (20 bars)"
+   },
+   "M15": {
+    "timeframe": "M15",
+    "role": "setup identification",
+    "weight": 0.15,
+    "status": "insufficient_data",
+    "bars_used": 12,
+    "as_of": {
+     "index": 11,
+     "time": 1712965500,
+     "close_time": 1712966400
+    },
+    "close": 1991.192009952369,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": {
+     "trend": {
+      "vote": null,
+      "members": {}
+     },
+     "momentum": {
+      "vote": null,
+      "members": {}
+     },
+     "structure": {
+      "vote": null,
+      "members": {}
+     }
+    },
+    "trend_strength": {
+     "adx": null,
+     "trending": null
+    },
+    "volatility": null,
+    "structure": {
+     "state": null,
+     "trend": null,
+     "last_break": null
+    },
+    "premium_discount": "discount",
+    "reason": "fewer than 2 families could vote (12 bars)"
+   },
+   "M5": {
+    "timeframe": "M5",
+    "role": "entry confirmation",
+    "weight": 0.1,
+    "status": "insufficient_data",
+    "bars_used": 0,
+    "bias": "insufficient_data",
+    "score": null,
+    "families": null,
+    "reason": "no candles stored for this timeframe"
+   }
+  },
+  "overall": {
+   "bias": "insufficient_data",
+   "score": null,
+   "agreement": null,
+   "timeframes_used": []
+  },
+  "aligned": false,
+  "conflicts": [],
+  "setup": {
+   "timeframe": "M15",
+   "confirm_timeframe": "M5",
+   "lookback_bars": 12,
+   "direction": null,
+   "sweep": null,
+   "confirmation": null,
+   "status": "none"
+  },
+  "assessment": {
+   "code": "insufficient_data",
+   "text": "Not enough stored candles to judge a bias."
+  },
+  "levels": null,
+  "warnings": [
+   "D1: no candles stored",
+   "H4: no candles stored",
+   "M5: no candles stored"
+  ],
+  "parameters": {
+   "weights": {
+    "D1": 0.3,
+    "H4": 0.25,
+    "H1": 0.2,
+    "M15": 0.15,
+    "M5": 0.1
+   },
+   "setup_timeframe": "M15",
+   "confirm_timeframe": "M5",
+   "setup_lookback_bars": 12,
+   "bias_threshold": 0.4,
+   "min_families": 2,
+   "rsi_bull": 55.0,
+   "rsi_bear": 45.0,
+   "adx_trending": 25.0
+  }
+ },
+ "analysis_M15": {
+  "symbol": "XAUUSD",
+  "timeframe": "M15",
+  "bars_used": 150,
+  "assumed_offset_bars": 0,
+  "status": "ok",
+  "warnings": [],
+  "analysis": {
+   "as_of": {
+    "index": 149,
+    "time": 1712965500,
+    "close_time": 1712966400
+   },
+   "bars_used": 150,
+   "close": 1994.4029905168723,
+   "indicators": {
+    "ema": {
+     "9": 1993.6383401139362,
+     "20": 1994.8786438249933,
+     "50": 1995.2609568753546,
+     "100": 1999.4351656248596,
+     "200": null
+    },
+    "rsi": 49.6561094149682,
+    "macd": {
+     "macd": -0.5566437562995361,
+     "signal": 0.6119469650947954,
+     "histogram": -1.1685907213943314
+    },
+    "atr": {
+     "wilder": 8.470718902208741,
+     "sma": 8.855399637875962
+    },
+    "bollinger": {
+     "middle": 1996.0449919262708,
+     "upper": 2009.389613906214,
+     "lower": 1982.7003699463276,
+     "percent_b": 0.438477035472926,
+     "bandwidth": 0.013371063311619111
+    },
+    "stochastic": {
+     "k": 33.11176363036925,
+     "d": 23.36129699912847
+    },
+    "adx": {
+     "adx": 17.32864035612385,
+     "plus_di": 16.82127328692503,
+     "minus_di": 19.140791750805345
+    },
+    "vwap": {
+     "value": 2000.054875677714,
+     "applicable": true,
+     "basis": "tick volume, restarts at 00:00 UTC"
+    }
+   },
+   "structure": {
+    "state": "bullish",
+    "pattern": "HH+HL",
+    "trend": "bullish",
+    "last_swing_high": {
+     "index": 140,
+     "time": 1712957400,
+     "price": 2012.118059801324,
+     "confirmed_at": 143
+    },
+    "last_swing_low": {
+     "index": 133,
+     "time": 1712951100,
+     "price": 1982.781652625105,
+     "confirmed_at": 136
+    },
+    "last_break": {
+     "kind": "CHoCH",
+     "direction": "up",
+     "index": 120,
+     "time": 1712939400,
+     "level": 1992.4994971263304,
+     "swing_index": 112,
+     "bars_ago": 29
+    },
+    "recent_breaks": [
+     {
+      "kind": "BOS",
+      "direction": "down",
+      "index": 113,
+      "time": 1712933100,
+      "level": 1978.8572087399991,
+      "swing_index": 107,
+      "bars_ago": 36
+     },
+     {
+      "kind": "CHoCH",
+      "direction": "up",
+      "index": 120,
+      "time": 1712939400,
+      "level": 1992.4994971263304,
+      "swing_index": 112,
+      "bars_ago": 29
+     }
+    ],
+    "dealing_range": {
+     "high": 2012.118059801324,
+     "low": 1982.781652625105,
+     "equilibrium": 1997.4498562132144,
+     "position": 0.3961404619849932,
+     "zone": "discount"
+    },
+    "open_fair_value_gaps": [
+     {
+      "direction": "bearish",
+      "formed_at": 80,
+      "time": 1712903400,
+      "top": 2015.2186043875322,
+      "bottom": 2013.8971415858216,
+      "size": 1.3214628017105952,
+      "touched": true
+     },
+     {
+      "direction": "bullish",
+      "formed_at": 119,
+      "time": 1712938500,
+      "top": 1982.127787970311,
+      "bottom": 1979.0812469232328,
+      "size": 3.046541047078108,
+      "touched": true
+     },
+     {
+      "direction": "bearish",
+      "formed_at": 143,
+      "time": 1712960100,
+      "top": 2001.383432630819,
+      "bottom": 1999.2368140481294,
+      "size": 2.146618582689598,
+      "touched": true
+     },
+     {
+      "direction": "bullish",
+      "formed_at": 149,
+      "time": 1712965500,
+      "top": 1992.3751716790036,
+      "bottom": 1990.0507466664003,
+      "size": 2.324425012603342,
+      "touched": false
+     }
+    ],
+    "open_order_blocks": [
+     {
+      "direction": "bullish",
+      "formed_at": 120,
+      "source_index": 115,
+      "time": 1712934900,
+      "top": 1982.174972386066,
+      "bottom": 1973.978665281193,
+      "trigger": "CHoCH",
+      "touched": true
+     }
+    ],
+    "recent_sweeps": [
+     {
+      "side": "low",
+      "index": 113,
+      "time": 1712933100,
+      "level": 1974.8818498276473,
+      "extent": 1.1997983522824143,
+      "count": 1,
+      "of_equal_level": false,
+      "bars_ago": 36
+     },
+     {
+      "side": "high",
+      "index": 122,
+      "time": 1712941200,
+      "level": 1997.4934643953115,
+      "extent": 0.11566897784359753,
+      "count": 1,
+      "of_equal_level": false,
+      "bars_ago": 27
+     },
+     {
+      "side": "high",
+      "index": 140,
+      "time": 1712957400,
+      "level": 2011.649526844826,
+      "extent": 0.46853295649816573,
+      "count": 2,
+      "of_equal_level": true,
+      "bars_ago": 9
+     },
+     {
+      "side": "low",
+      "index": 147,
+      "time": 1712963700,
+      "level": 1982.781652625105,
+      "extent": 0.7781837942477523,
+      "count": 1,
+      "of_equal_level": false,
+      "bars_ago": 2
+     }
+    ],
+    "equal_levels": [
+     {
+      "side": "high",
+      "level": 2012.118059801324,
+      "first_index": 90,
+      "second_index": 140,
+      "formed_at": 143
+     }
+    ]
+   },
+   "regime": {
+    "volatility": "normal",
+    "atr_ratio": 1.0508330216219874,
+    "breakout": {
+     "direction": "up",
+     "index": 126,
+     "time": 1712944800,
+     "level": 1998.083414931968,
+     "bars_ago": 23
+    },
+    "failed_breakout": null
+   },
+   "parameters": {
+    "ema_periods": [
+     9,
+     20,
+     50,
+     100,
+     200
+    ],
+    "rsi_period": 14,
+    "macd": [
+     12,
+     26,
+     9
+    ],
+    "atr_period": 14,
+    "bollinger_period": 20,
+    "bollinger_k": 2.0,
+    "stochastic": [
+     14,
+     3,
+     3
+    ],
+    "adx_period": 14,
+    "swing_strength": 3,
+    "eq_tolerance_atr": 0.1,
+    "eq_lookback_bars": 200,
+    "fvg_min_atr": 0.1,
+    "breakout_window": 20,
+    "breakout_fail_bars": 3,
+    "vol_mean_window": 50,
+    "vol_expansion": 1.25,
+    "vol_contraction": 0.75,
+    "recent_bars": 50,
+    "listed": 5
+   }
+  }
+ },
+ "overlay_M15": {
+  "symbol": "XAUUSD",
+  "timeframe": "M15",
+  "bars_used": 150,
+  "assumed_offset_bars": 0,
+  "status": "ok",
+  "warnings": [],
+  "overlay": {
+   "times": [
+    1712831400,
+    1712832300,
+    1712833200,
+    1712834100,
+    1712835000,
+    1712835900,
+    1712836800,
+    1712837700,
+    1712838600,
+    1712839500,
+    1712840400,
+    1712841300,
+    1712842200,
+    1712843100,
+    1712844000,
+    1712844900,
+    1712845800,
+    1712846700,
+    1712847600,
+    1712848500,
+    1712849400,
+    1712850300,
+    1712851200,
+    1712852100,
+    1712853000,
+    1712853900,
+    1712854800,
+    1712855700,
+    1712856600,
+    1712857500,
+    1712858400,
+    1712859300,
+    1712860200,
+    1712861100,
+    1712862000,
+    1712862900,
+    1712863800,
+    1712864700,
+    1712865600,
+    1712866500,
+    1712867400,
+    1712868300,
+    1712869200,
+    1712870100,
+    1712871000,
+    1712871900,
+    1712872800,
+    1712873700,
+    1712874600,
+    1712875500,
+    1712876400,
+    1712877300,
+    1712878200,
+    1712879100,
+    1712880000,
+    1712880900,
+    1712881800,
+    1712882700,
+    1712883600,
+    1712884500,
+    1712885400,
+    1712886300,
+    1712887200,
+    1712888100,
+    1712889000,
+    1712889900,
+    1712890800,
+    1712891700,
+    1712892600,
+    1712893500,
+    1712894400,
+    1712895300,
+    1712896200,
+    1712897100,
+    1712898000,
+    1712898900,
+    1712899800,
+    1712900700,
+    1712901600,
+    1712902500,
+    1712903400,
+    1712904300,
+    1712905200,
+    1712906100,
+    1712907000,
+    1712907900,
+    1712908800,
+    1712909700,
+    1712910600,
+    1712911500,
+    1712912400,
+    1712913300,
+    1712914200,
+    1712915100,
+    1712916000,
+    1712916900,
+    1712917800,
+    1712918700,
+    1712919600,
+    1712920500,
+    1712921400,
+    1712922300,
+    1712923200,
+    1712924100,
+    1712925000,
+    1712925900,
+    1712926800,
+    1712927700,
+    1712928600,
+    1712929500,
+    1712930400,
+    1712931300,
+    1712932200,
+    1712933100,
+    1712934000,
+    1712934900,
+    1712935800,
+    1712936700,
+    1712937600,
+    1712938500,
+    1712939400,
+    1712940300,
+    1712941200,
+    1712942100,
+    1712943000,
+    1712943900,
+    1712944800,
+    1712945700,
+    1712946600,
+    1712947500,
+    1712948400,
+    1712949300,
+    1712950200,
+    1712951100,
+    1712952000,
+    1712952900,
+    1712953800,
+    1712954700,
+    1712955600,
+    1712956500,
+    1712957400,
+    1712958300,
+    1712959200,
+    1712960100,
+    1712961000,
+    1712961900,
+    1712962800,
+    1712963700,
+    1712964600,
+    1712965500
+   ],
+   "ema": {
+    "9": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2000.222430073714,
+     2001.39138559114,
+     2002.3674893426376,
+     2002.5222686697825,
+     2003.8594906842243,
+     2005.1201545036456,
+     2007.1147989957994,
+     2007.7597778252602,
+     2008.5882754436511,
+     2010.1635894137257,
+     2011.0391025826968,
+     2012.9322426444842,
+     2015.1604431703652,
+     2015.8652798950727,
+     2017.039813477707,
+     2017.8600452136504,
+     2018.4283131285283,
+     2017.3486312520263,
+     2015.4213748585664,
+     2014.2700297570057,
+     2014.066234849609,
+     2013.3746572139205,
+     2013.098655281478,
+     2014.1463583961597,
+     2014.2496565301442,
+     2015.4913159187129,
+     2017.8491264923082,
+     2020.3106240359295,
+     2020.7539977842848,
+     2019.6356901954741,
+     2018.9217895407812,
+     2019.3085543513434,
+     2020.4329963137661,
+     2021.3248716339276,
+     2020.8486396417268,
+     2021.2724644873108,
+     2020.6614378854952,
+     2020.2674278082409,
+     2019.8245068368296,
+     2017.9456179547185,
+     2015.6507937838214,
+     2013.801454199822,
+     2011.5833140723596,
+     2011.3394859653256,
+     2011.608446448644,
+     2011.4395645385475,
+     2011.3556007055054,
+     2012.094516300353,
+     2011.723797152535,
+     2012.0937598888418,
+     2012.7957290096522,
+     2014.3211017910335,
+     2015.1219347787237,
+     2014.2684969290203,
+     2014.9018687561731,
+     2014.1187356237647,
+     2014.8288438915038,
+     2015.0706347005437,
+     2014.8885270675173,
+     2014.722309574029,
+     2016.127371533324,
+     2016.4064754653068,
+     2016.5770116069384,
+     2017.9157335420202,
+     2017.5128300319461,
+     2018.3776553061753,
+     2018.1008401513127,
+     2017.176838370267,
+     2017.9422665771133,
+     2018.0772072429859,
+     2018.232814330537,
+     2016.9570825347987,
+     2015.722022630786,
+     2014.256729597142,
+     2013.2448703473483,
+     2012.2717999785232,
+     2010.9612085240055,
+     2009.2971144881667,
+     2007.557884980335,
+     2006.6994792313935,
+     2005.7410111805318,
+     2006.1504033016852,
+     2005.6438177098084,
+     2004.1664224765334,
+     2002.9523700346426,
+     2000.99395564819,
+     1998.83188997814,
+     1996.0580633840493,
+     1992.4584191978363,
+     1989.7374905430877,
+     1987.4672797068818,
+     1987.049643426231,
+     1986.4953214982133,
+     1987.1035616736976,
+     1988.2058969303232,
+     1988.5131081697143,
+     1989.5816216654002,
+     1989.4883740740079,
+     1988.606254919232,
+     1987.0230795068624,
+     1986.3573140275678,
+     1985.845162774322,
+     1985.9359332066297,
+     1986.4911086938055,
+     1985.5329944023615,
+     1983.4766416484842,
+     1982.9485056267968,
+     1981.2899642166683,
+     1980.6089157506422,
+     1980.16405983202,
+     1981.3384896247405,
+     1982.9247539894338,
+     1985.0826971574036,
+     1985.7041354220603,
+     1987.3868369183956,
+     1988.1655078147787,
+     1988.375279028611,
+     1989.8429200541468,
+     1992.444432276737,
+     1995.34538004282,
+     1997.8543736460663,
+     1999.2019392284192,
+     1999.2004195882453,
+     1998.8593083166036,
+     1997.5813400446618,
+     1994.9787336574489,
+     1994.1084743270055,
+     1993.9258921929554,
+     1995.2538801932974,
+     1996.9585932591451,
+     1997.8544175395582,
+     2000.1433059603482,
+     2000.442109865091,
+     2001.6206310045454,
+     2001.056992833325,
+     1999.5263407964383,
+     1999.0327245884264,
+     1997.5345457481085,
+     1994.7410124980292,
+     1993.2499949429891,
+     1993.447177513202,
+     1993.6383401139362
+    ],
+    "20": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2006.2849848321773,
+     2007.979104874245,
+     2008.9986783904028,
+     2010.211942144483,
+     2011.2528021457153,
+     2012.15266715927,
+     2012.2362135008652,
+     2011.8053692898045,
+     2011.601491200372,
+     2011.7585925355766,
+     2011.6490453103947,
+     2011.6819598095674,
+     2012.315789432931,
+     2012.5393189218025,
+     2013.293474593344,
+     2014.625559754615,
+     2016.1047077980245,
+     2016.7164016056133,
+     2016.5684071517674,
+     2016.520576653695,
+     2016.9334373146376,
+     2017.6950874907157,
+     2018.3805432453687,
+     2018.4341783337072,
+     2018.8659483847491,
+     2018.8041753460332,
+     2018.793433646337,
+     2018.7228992944179,
+     2017.9331053069757,
+     2016.8415235730001,
+     2015.8474828387928,
+     2014.5963657648608,
+     2014.193299838416,
+     2014.0495844616064,
+     2013.7366751698498,
+     2013.4779199511343,
+     2013.6276588776684,
+     2013.305112371344,
+     2013.330683653508,
+     2013.5471524001164,
+     2014.201956258825,
+     2014.5946524941257,
+     2014.2384708785144,
+     2014.5429361343497,
+     2014.2041996543287,
+     2014.5342070170077,
+     2014.6774061522167,
+     2014.6281385696639,
+     2014.573786286846,
+     2015.2570084852896,
+     2015.4728068384272,
+     2015.642935346526,
+     2016.369381626128,
+     2016.3247944228444,
+     2016.849762230487,
+     2016.8634591163323,
+     2016.5413040810706,
+     2016.96632077854,
+     2017.123525457391,
+     2017.2884509072337,
+     2016.7708989495777,
+     2016.2005069557829,
+     2015.4571784326195,
+     2014.8610122341006,
+     2014.243727116874,
+     2013.4318333634512,
+     2012.4041100283425,
+     2011.2800011636439,
+     2010.5167492657376,
+     2009.696786381104,
+     2009.5149945149321,
+     2008.9533260223006,
+     2007.9346132147894,
+     2006.9976176959597,
+     2005.6797777346662,
+     2004.2039538835495,
+     2002.371458942991,
+     2000.0560668963237,
+     1998.0368010894447,
+     1996.1653377820746,
+     1995.1380768793654,
+     1994.1037870609632,
+     1993.6688094718843,
+     1993.5684693275928,
+     1993.2040392132772,
+     1993.2660998261215,
+     1992.8707935291993,
+     1992.128601602621,
+     1991.0392469602175,
+     1990.339723641186,
+     1989.7165649859626,
+     1989.39108402881,
+     1989.3263913253525,
+     1988.6001195073748,
+     1987.3287967574317,
+     1986.7104314986332,
+     1985.5623712203019,
+     1984.831166521848,
+     1984.2172112490557,
+     1984.3904491106334,
+     1984.8551502856403,
+     1985.6988950040825,
+     1985.9361324780448,
+     1986.7153239471584,
+     1987.150073228411,
+     1987.3466723384615,
+     1988.1435115592071,
+     1989.5441753313871,
+     1991.201793976698,
+     1992.7911800797792,
+     1993.9150868872125,
+     1994.417872995816,
+     1994.7109196847894,
+     1994.4974479964185,
+     1993.5518156261496,
+     1993.2733033765385,
+     1993.265899593702,
+     1993.9611312699842,
+     1994.8960183416557,
+     1995.5190370387563,
+     1996.8314010963518,
+     1997.2891081808955,
+     1998.150594598178,
+     1998.2126751267747,
+     1997.7546806050714,
+     1997.688354809958,
+     1997.1029715315656,
+     1995.8138199092937,
+     1995.0016394153447,
+     1994.9287125942692,
+     1994.8786438249933
+    ],
+    "50": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2013.0761468950723,
+     2012.6696608820307,
+     2012.5792496136057,
+     2012.5833687809904,
+     2012.5120224326442,
+     2012.4535017636517,
+     2012.5553322309495,
+     2012.464570989001,
+     2012.508062747631,
+     2012.6294565807787,
+     2012.935069770417,
+     2013.1464500433215,
+     2013.0565792781013,
+     2013.228296014834,
+     2013.1403708022574,
+     2013.3179749654028,
+     2013.4246346897676,
+     2013.4534763307731,
+     2013.4771611648634,
+     2013.8014928592024,
+     2013.9474300487725,
+     2014.0773016615055,
+     2014.4378239995776,
+     2014.4952119208353,
+     2014.7831234691591,
+     2014.8698080206377,
+     2014.8153383432043,
+     2015.0580301495297,
+     2015.1975964145079,
+     2015.3410335229876,
+     2015.2042932025506,
+     2015.0308614304793,
+     2014.7706534317376,
+     2014.5520957814017,
+     2014.3100339273553,
+     2013.9731244676918,
+     2013.5287171687555,
+     2013.021746571903,
+     2012.639162637147,
+     2012.2182989642033,
+     2012.0445606435012,
+     2011.714086710121,
+     2011.186351605545,
+     2010.6730107687424,
+     2009.9862377230027,
+     2009.209664765157,
+     2008.258805637413,
+     2007.074532571357,
+     2005.9678362322486,
+     2004.8862127079274,
+     2004.1212278293274,
+     2003.3430633570456,
+     2002.8016303773825,
+     2002.4021640079488,
+     2001.9056851498833,
+     2001.5899985027563,
+     2001.1007979225872,
+     2000.4724442119025,
+     1999.6966769038822,
+     1999.0691308335493,
+     1998.470206399345,
+     1997.992904773326,
+     1997.6289402976076,
+     1997.0042970403128,
+     1996.151235612574,
+     1995.5506366293378,
+     1994.7312312154875,
+     1994.0705837908226,
+     1993.4554485895171,
+     1993.1644980093643,
+     1993.0117652030442,
+     1993.0393222472105,
+     1992.8491483740136,
+     1992.898893257532,
+     1992.8354147533275,
+     1992.6934127584498,
+     1992.8118469309143,
+     1993.205518861745,
+     1993.744485616467,
+     1994.2992253200978,
+     1994.7028714470678,
+     1994.8790075090476,
+     1994.9815900863414,
+     1994.883075453814,
+     1994.4785747736094,
+     1994.3275497630848,
+     1994.283158151072,
+     1994.5295375253306,
+     1994.8922005840445,
+     1995.1488874106,
+     1995.7037882824789,
+     1995.9364760158744,
+     1996.3442501157367,
+     1996.4406497248624,
+     1996.3215549375695,
+     1996.350445322621,
+     1996.1618721878842,
+     1995.6679509059168,
+     1995.339243996776,
+     1995.2959759103949,
+     1995.2609568753546
+    ],
+    "100": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2010.6174277191135,
+     2010.095855562025,
+     2009.6887400533835,
+     2009.3506509029567,
+     2008.9623598578937,
+     2008.6632175963146,
+     2008.2761317767527,
+     2007.816758440582,
+     2007.2796023894296,
+     2006.8125657502405,
+     2006.3568032158068,
+     2005.9596192894712,
+     2005.6180785241847,
+     2005.1444638452224,
+     2004.5525186330985,
+     2004.0828838391767,
+     2003.5001692795126,
+     2002.9929326974734,
+     2002.5056396966825,
+     2002.179512352107,
+     2001.9238747104455,
+     2001.761312237551,
+     2001.4925711730586,
+     2001.3465329895078,
+     2001.147199492692,
+     2000.9109057182611,
+     2000.8079864794104,
+     2000.8484319187705,
+     2000.9692386353722,
+     2001.1062903071281,
+     2001.1753182526866,
+     2001.1360909809018,
+     2001.0639874610827,
+     2000.8937989362473,
+     2000.570521890155,
+     2000.3736291201567,
+     2000.2314892099903,
+     2000.2381098631522,
+     2000.3081957177935,
+     2000.3305624295442,
+     2000.5081524733848,
+     2000.5305123349822,
+     2000.645447052356,
+     2000.60895186614,
+     2000.4662742578776,
+     2000.3987888222043,
+     2000.2234035066524,
+     1999.8935713480596,
+     1999.6439149792432,
+     1999.5368257280513,
+     1999.4351656248596
+    ],
+    "200": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "swings": [
+    {
+     "kind": "low",
+     "time": 1712834100,
+     "price": 1990.9849929098164,
+     "confirmed_time": 1712836800
+    },
+    {
+     "kind": "high",
+     "time": 1712838600,
+     "price": 2008.5117146011182,
+     "confirmed_time": 1712841300
+    },
+    {
+     "kind": "low",
+     "time": 1712842200,
+     "price": 2000.6317484214699,
+     "confirmed_time": 1712844900
+    },
+    {
+     "kind": "high",
+     "time": 1712849400,
+     "price": 2027.563766790953,
+     "confirmed_time": 1712852100
+    },
+    {
+     "kind": "low",
+     "time": 1712854800,
+     "price": 2004.0524094975858,
+     "confirmed_time": 1712857500
+    },
+    {
+     "kind": "high",
+     "time": 1712863800,
+     "price": 2030.513279696924,
+     "confirmed_time": 1712866500
+    },
+    {
+     "kind": "low",
+     "time": 1712864700,
+     "price": 2012.039914472457,
+     "confirmed_time": 1712867400
+    },
+    {
+     "kind": "high",
+     "time": 1712867400,
+     "price": 2028.2731805660558,
+     "confirmed_time": 1712870100
+    },
+    {
+     "kind": "low",
+     "time": 1712870100,
+     "price": 2015.4731751404597,
+     "confirmed_time": 1712872800
+    },
+    {
+     "kind": "low",
+     "time": 1712876400,
+     "price": 2001.5669895685464,
+     "confirmed_time": 1712879100
+    },
+    {
+     "kind": "high",
+     "time": 1712884500,
+     "price": 2022.1983956969034,
+     "confirmed_time": 1712887200
+    },
+    {
+     "kind": "low",
+     "time": 1712888100,
+     "price": 2008.896676547705,
+     "confirmed_time": 1712890800
+    },
+    {
+     "kind": "high",
+     "time": 1712896200,
+     "price": 2027.1167279381186,
+     "confirmed_time": 1712898900
+    },
+    {
+     "kind": "low",
+     "time": 1712899800,
+     "price": 2010.1919984430144,
+     "confirmed_time": 1712902500
+    },
+    {
+     "kind": "high",
+     "time": 1712912400,
+     "price": 2011.649526844826,
+     "confirmed_time": 1712915100
+    },
+    {
+     "kind": "low",
+     "time": 1712920500,
+     "price": 1974.8818498276473,
+     "confirmed_time": 1712923200
+    },
+    {
+     "kind": "high",
+     "time": 1712925000,
+     "price": 1997.4934643953115,
+     "confirmed_time": 1712927700
+    },
+    {
+     "kind": "low",
+     "time": 1712927700,
+     "price": 1978.8572087399991,
+     "confirmed_time": 1712930400
+    },
+    {
+     "kind": "high",
+     "time": 1712932200,
+     "price": 1992.4994971263304,
+     "confirmed_time": 1712934900
+    },
+    {
+     "kind": "low",
+     "time": 1712935800,
+     "price": 1973.6187505335408,
+     "confirmed_time": 1712938500
+    },
+    {
+     "kind": "high",
+     "time": 1712947500,
+     "price": 2011.2024535532942,
+     "confirmed_time": 1712950200
+    },
+    {
+     "kind": "low",
+     "time": 1712951100,
+     "price": 1982.781652625105,
+     "confirmed_time": 1712953800
+    },
+    {
+     "kind": "high",
+     "time": 1712957400,
+     "price": 2012.118059801324,
+     "confirmed_time": 1712960100
+    }
+   ],
+   "breaks": [
+    {
+     "kind": "BOS",
+     "direction": "up",
+     "time": 1712842200,
+     "level": 2008.5117146011182,
+     "swing_time": 1712838600
+    },
+    {
+     "kind": "BOS",
+     "direction": "up",
+     "time": 1712862900,
+     "level": 2027.563766790953,
+     "swing_time": 1712849400
+    },
+    {
+     "kind": "CHoCH",
+     "direction": "down",
+     "time": 1712873700,
+     "level": 2015.4731751404597,
+     "swing_time": 1712870100
+    },
+    {
+     "kind": "CHoCH",
+     "direction": "up",
+     "time": 1712895300,
+     "level": 2022.1983956969034,
+     "swing_time": 1712884500
+    },
+    {
+     "kind": "CHoCH",
+     "direction": "down",
+     "time": 1712904300,
+     "level": 2010.1919984430144,
+     "swing_time": 1712899800
+    },
+    {
+     "kind": "BOS",
+     "direction": "down",
+     "time": 1712933100,
+     "level": 1978.8572087399991,
+     "swing_time": 1712927700
+    },
+    {
+     "kind": "CHoCH",
+     "direction": "up",
+     "time": 1712939400,
+     "level": 1992.4994971263304,
+     "swing_time": 1712932200
+    }
+   ],
+   "sweeps": [
+    {
+     "side": "high",
+     "time": 1712862000,
+     "level": 2027.563766790953,
+     "of_equal_level": false
+    },
+    {
+     "side": "low",
+     "time": 1712874600,
+     "level": 2004.0524094975858,
+     "of_equal_level": false
+    },
+    {
+     "side": "high",
+     "time": 1712892600,
+     "level": 2022.1983956969034,
+     "of_equal_level": false
+    },
+    {
+     "side": "low",
+     "time": 1712903400,
+     "level": 2010.1919984430144,
+     "of_equal_level": false
+    },
+    {
+     "side": "low",
+     "time": 1712907900,
+     "level": 2001.5669895685464,
+     "of_equal_level": false
+    },
+    {
+     "side": "low",
+     "time": 1712915100,
+     "level": 1990.9849929098164,
+     "of_equal_level": false
+    },
+    {
+     "side": "low",
+     "time": 1712933100,
+     "level": 1974.8818498276473,
+     "of_equal_level": false
+    },
+    {
+     "side": "high",
+     "time": 1712941200,
+     "level": 1997.4934643953115,
+     "of_equal_level": false
+    },
+    {
+     "side": "high",
+     "time": 1712957400,
+     "level": 2011.649526844826,
+     "of_equal_level": true
+    },
+    {
+     "side": "low",
+     "time": 1712963700,
+     "level": 1982.781652625105,
+     "of_equal_level": false
+    }
+   ],
+   "dealing_range": {
+    "high": 2012.118059801324,
+    "low": 1982.781652625105,
+    "equilibrium": 1997.4498562132144,
+    "zone": "discount"
+   },
+   "equal_levels": [
+    {
+     "side": "high",
+     "level": 2012.118059801324
+    }
+   ],
+   "levels": {
+    "previous_day_high": 1642.0156374700377,
+    "previous_day_low": 1529.8455362024624,
+    "previous_week_high": 1722.2351547845453,
+    "previous_week_low": 1490.8338907169368,
+    "day_candle_open": 1712880000,
+    "days_back": 1,
+    "week_candles": 7,
+    "week_first_candle_open": 1711929600
+   }
+  }
+ },
+ "mtf": {
+  "symbol": "XAUUSD",
+  "data": {
+   "M5": {
+    "bars": 150,
+    "assumed_offset_bars": 0
+   },
+   "M15": {
+    "bars": 150,
+    "assumed_offset_bars": 0
+   },
+   "H1": {
+    "bars": 150,
+    "assumed_offset_bars": 0
+   },
+   "H4": {
+    "bars": 150,
+    "assumed_offset_bars": 0
+   },
+   "D1": {
+    "bars": 150,
+    "assumed_offset_bars": 0
+   }
+  },
+  "analysis_parameters": {
+   "ema_periods": [
+    9,
+    20,
+    50,
+    100,
+    200
+   ],
+   "rsi_period": 14,
+   "macd": [
+    12,
+    26,
+    9
+   ],
+   "atr_period": 14,
+   "bollinger_period": 20,
+   "bollinger_k": 2.0,
+   "stochastic": [
+    14,
+    3,
+    3
+   ],
+   "adx_period": 14,
+   "swing_strength": 3,
+   "eq_tolerance_atr": 0.1,
+   "eq_lookback_bars": 200,
+   "fvg_min_atr": 0.1,
+   "breakout_window": 20,
+   "breakout_fail_bars": 3,
+   "vol_mean_window": 50,
+   "vol_expansion": 1.25,
+   "vol_contraction": 0.75,
+   "recent_bars": 50,
+   "listed": 5
+  },
+  "as_of": 1712966400,
+  "timeframes": {
+   "D1": {
+    "timeframe": "D1",
+    "role": "overall direction",
+    "weight": 0.3,
+    "status": "ok",
+    "bars_used": 150,
+    "as_of": {
+     "index": 149,
+     "time": 1712880000,
+     "close_time": 1712966400
+    },
+    "close": 1607.8524526532315,
+    "bias": "neutral",
+    "score": 0.0,
+    "families": {
+     "trend": {
+      "vote": 0,
+      "members": {
+       "ema_stack": 0,
+       "macd": 1
+      }
+     },
+     "momentum": {
+      "vote": 0,
+      "members": {
+       "rsi": 0,
+       "stochastic": 1
+      }
+     },
+     "structure": {
+      "vote": 0,
+      "members": {
+       "swing_pattern": 0,
+       "last_break": -1
+      }
+     }
+    },
+    "trend_strength": {
+     "adx": 18.60693935606165,
+     "trending": false
+    },
+    "volatility": "normal",
+    "structure": {
+     "state": "consolidation",
+     "trend": "bearish",
+     "last_break": {
+      "kind": "BOS",
+      "direction": "down",
+      "index": 135,
+      "time": 1711670400,
+      "level": 1550.5003884025843,
+      "swing_index": 126,
+      "bars_ago": 14
+     }
+    },
+    "premium_discount": "premium"
+   },
+   "H4": {
+    "timeframe": "H4",
+    "role": "major structure and price zones",
+    "weight": 0.25,
+    "status": "ok",
+    "bars_used": 150,
+    "as_of": {
+     "index": 149,
+     "time": 1712952000,
+     "close_time": 1712966400
+    },
+    "close": 1817.9375504252555,
+    "bias": "bearish",
+    "score": -0.6666666666666666,
+    "families": {
+     "trend": {
+      "vote": -1,
+      "members": {
+       "ema_stack": -1,
+       "macd": -1
+      }
+     },
+     "momentum": {
+      "vote": -1,
+      "members": {
+       "rsi": -1,
+       "stochastic": -1
+      }
+     },
+     "structure": {
+      "vote": 0,
+      "members": {
+       "swing_pattern": 0,
+       "last_break": -1
+      }
+     }
+    },
+    "trend_strength": {
+     "adx": 17.02798645432886,
+     "trending": false
+    },
+    "volatility": "normal",
+    "structure": {
+     "state": "consolidation",
+     "trend": "bearish",
+     "last_break": {
+      "kind": "CHoCH",
+      "direction": "down",
+      "index": 148,
+      "time": 1712937600,
+      "level": 1820.3523540459407,
+      "swing_index": 135,
+      "bars_ago": 1
+     }
+    },
+    "premium_discount": "discount"
+   },
+   "H1": {
+    "timeframe": "H1",
+    "role": "intraday bias",
+    "weight": 0.2,
+    "status": "ok",
+    "bars_used": 150,
+    "as_of": {
+     "index": 149,
+     "time": 1712962800,
+     "close_time": 1712966400
+    },
+    "close": 2025.648369531052,
+    "bias": "neutral",
+    "score": 0.3333333333333333,
+    "families": {
+     "trend": {
+      "vote": 1,
+      "members": {
+       "ema_stack": 1,
+       "macd": 1
+      }
+     },
+     "momentum": {
+      "vote": 0,
+      "members": {
+       "rsi": 1,
+       "stochastic": -1
+      }
+     },
+     "structure": {
+      "vote": 0,
+      "members": {
+       "swing_pattern": 0,
+       "last_break": 1
+      }
+     }
+    },
+    "trend_strength": {
+     "adx": 27.383953407819018,
+     "trending": true
+    },
+    "volatility": "normal",
+    "structure": {
+     "state": "consolidation",
+     "trend": "bullish",
+     "last_break": {
+      "kind": "BOS",
+      "direction": "up",
+      "index": 141,
+      "time": 1712934000,
+      "level": 2000.6696671081459,
+      "swing_index": 130,
+      "bars_ago": 8
+     }
+    },
+    "premium_discount": "premium"
+   },
+   "M15": {
+    "timeframe": "M15",
+    "role": "setup identification",
+    "weight": 0.15,
+    "status": "ok",
+    "bars_used": 150,
+    "as_of": {
+     "index": 149,
+     "time": 1712965500,
+     "close_time": 1712966400
+    },
+    "close": 1994.4029905168723,
+    "bias": "neutral",
+    "score": 0.0,
+    "families": {
+     "trend": {
+      "vote": -1,
+      "members": {
+       "ema_stack": -1,
+       "macd": -1
+      }
+     },
+     "momentum": {
+      "vote": 0,
+      "members": {
+       "rsi": 0,
+       "stochastic": 1
+      }
+     },
+     "structure": {
+      "vote": 1,
+      "members": {
+       "swing_pattern": 1,
+       "last_break": 1
+      }
+     }
+    },
+    "trend_strength": {
+     "adx": 17.32864035612385,
+     "trending": false
+    },
+    "volatility": "normal",
+    "structure": {
+     "state": "bullish",
+     "trend": "bullish",
+     "last_break": {
+      "kind": "CHoCH",
+      "direction": "up",
+      "index": 120,
+      "time": 1712939400,
+      "level": 1992.4994971263304,
+      "swing_index": 112,
+      "bars_ago": 29
+     }
+    },
+    "premium_discount": "discount"
+   },
+   "M5": {
+    "timeframe": "M5",
+    "role": "entry confirmation",
+    "weight": 0.1,
+    "status": "ok",
+    "bars_used": 150,
+    "as_of": {
+     "index": 149,
+     "time": 1712966100,
+     "close_time": 1712966400
+    },
+    "close": 1996.8251503161132,
+    "bias": "bullish",
+    "score": 0.6666666666666666,
+    "families": {
+     "trend": {
+      "vote": 0,
+      "members": {
+       "ema_stack": 1,
+       "macd": -1
+      }
+     },
+     "momentum": {
+      "vote": 1,
+      "members": {
+       "rsi": 1,
+       "stochastic": 1
+      }
+     },
+     "structure": {
+      "vote": 1,
+      "members": {
+       "swing_pattern": 1,
+       "last_break": 1
+      }
+     }
+    },
+    "trend_strength": {
+     "adx": 23.979399133548068,
+     "trending": false
+    },
+    "volatility": "normal",
+    "structure": {
+     "state": "bullish",
+     "trend": "bullish",
+     "last_break": {
+      "kind": "BOS",
+      "direction": "up",
+      "index": 139,
+      "time": 1712963100,
+      "level": 1998.5596217449563,
+      "swing_index": 132,
+      "bars_ago": 10
+     }
+    },
+    "premium_discount": "premium"
+   }
+  },
+  "overall": {
+   "bias": "neutral",
+   "score": -0.033333333333333326,
+   "agreement": null,
+   "timeframes_used": [
+    "D1",
+    "H4",
+    "H1",
+    "M15",
+    "M5"
+   ]
+  },
+  "aligned": false,
+  "conflicts": [
+   {
+    "higher": "H4",
+    "lower": "M5",
+    "higher_bias": "bearish",
+    "lower_bias": "bullish"
+   }
+  ],
+  "setup": {
+   "timeframe": "M15",
+   "confirm_timeframe": "M5",
+   "lookback_bars": 12,
+   "direction": "bullish",
+   "sweep": {
+    "side": "low",
+    "time": 1712963700,
+    "level": 1982.781652625105,
+    "extent": 0.7781837942477523,
+    "of_equal_level": false,
+    "bars_ago": 2
+   },
+   "confirmation": null,
+   "status": "awaiting_confirmation"
+  },
+  "assessment": {
+   "code": "setup_neutral_bias_awaiting",
+   "text": "Potential bullish setup while the overall bias is neutral, not yet confirmed on M5."
+  },
+  "levels": {
+   "previous_day_high": 1642.0156374700377,
+   "previous_day_low": 1529.8455362024624,
+   "previous_week_high": 1722.2351547845453,
+   "previous_week_low": 1490.8338907169368,
+   "day_candle_open": 1712880000,
+   "days_back": 1,
+   "week_candles": 7,
+   "week_first_candle_open": 1711929600
+  },
+  "warnings": [],
+  "parameters": {
+   "weights": {
+    "D1": 0.3,
+    "H4": 0.25,
+    "H1": 0.2,
+    "M15": 0.15,
+    "M5": 0.1
+   },
+   "setup_timeframe": "M15",
+   "confirm_timeframe": "M5",
+   "setup_lookback_bars": 12,
+   "bias_threshold": 0.4,
+   "min_families": 2,
+   "rsi_bull": 55.0,
+   "rsi_bear": 45.0,
+   "adx_trending": 25.0
+  }
+ }
+}

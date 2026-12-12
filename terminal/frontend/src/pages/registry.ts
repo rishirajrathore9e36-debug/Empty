@@ -8,10 +8,11 @@ export interface PageDef {
   willShow: string[];
 }
 
-/** The thirteen pages, in the order of the original specification. */
+/** The thirteen pages of the original specification, in its order, and Analysis, which Stage 5 added after Live market. */
 export const PAGES: PageDef[] = [
   { id: "overview", path: "/", label: "Overview", stage: null, needs: "", willShow: [] },
   { id: "market", path: "/market", label: "Live market", stage: null, needs: "", willShow: [] },
+  { id: "analysis", path: "/analysis", label: "Analysis", stage: null, needs: "", willShow: [] },
   {
     id: "agent",
     path: "/agent",

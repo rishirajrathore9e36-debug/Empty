@@ -3,7 +3,14 @@
 // scripts/smoke_dashboard.py.
 import type { ChartProps } from "../src/components/Chart";
 
-export function ChartStub({ bars, label, bid, resetKey, digits }: ChartProps) {
+export function ChartStub({ bars, label, bid, resetKey, digits, overlay = null }: ChartProps) {
+  // What the chart was asked to draw on top of the candles, in a form tests can read.
+  const drawn = overlay && {
+    lines: overlay.lines.map((l) => `${l.id}:${l.points.length}`),
+    markers: overlay.markers.map((m) => `${m.text || "swing"}@${m.position}`),
+    levels: overlay.levels.map((l) => `${l.title}=${l.price}`),
+    offChart: overlay.offChart,
+  };
   return (
     <div
       role="img"
@@ -14,6 +21,7 @@ export function ChartStub({ bars, label, bid, resetKey, digits }: ChartProps) {
       data-bid={bid ? `${bid.price}:${bid.live ? "live" : "not-live"}` : "none"}
       data-reset-key={resetKey}
       data-digits={digits ?? "none"}
+      data-overlay={drawn ? JSON.stringify(drawn) : "none"}
     />
   );
 }

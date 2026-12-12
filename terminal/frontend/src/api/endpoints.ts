@@ -1,3 +1,4 @@
+import { parseAnalysis, parseMtf, parseOverlay } from "./analysisTypes";
 import { request } from "./http";
 import {
   parseAccount,
@@ -26,6 +27,12 @@ export const api = {
   symbol: (signal?: AbortSignal) => request("GET", "/api/market/symbol", parseSymbol, { signal }),
   candles: (timeframe: Timeframe, limit: number, signal?: AbortSignal) =>
     request("GET", `/api/market/candles?timeframe=${timeframe}&limit=${limit}`, parseCandles, { signal }),
+  // Technical analysis (Stage 5). Read-only, built from the closed candles the backend has stored.
+  analysis: (timeframe: Timeframe, limit: number, signal?: AbortSignal) =>
+    request("GET", `/api/analysis/${timeframe}?limit=${limit}`, parseAnalysis, { signal }),
+  overlay: (timeframe: Timeframe, limit: number, signal?: AbortSignal) =>
+    request("GET", `/api/analysis/${timeframe}/overlay?limit=${limit}`, parseOverlay, { signal }),
+  multiTimeframe: (limit: number, signal?: AbortSignal) => request("GET", `/api/analysis/mtf?limit=${limit}`, parseMtf, { signal }),
   account: (token: string, signal?: AbortSignal) => request("GET", "/api/market/account", parseAccount, { token, signal }),
   syncCandles: (token: string, timeframe: Timeframe, count: number) => {
     const body: SyncBody = { timeframe, count };

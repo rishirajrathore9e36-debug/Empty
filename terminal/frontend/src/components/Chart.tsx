@@ -2,19 +2,80 @@ import {
   CandlestickSeries,
   ColorType,
   CrosshairMode,
+  LineSeries,
   LineStyle,
   createChart,
+  createSeriesMarkers,
   type IChartApi,
   type IPriceLine,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
+  type SeriesMarker,
   type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 import { BAR_COLORS, planUpdate, type ChartBar } from "../lib/bars";
 import { decimalsOf, fmtLocalDateTime, fmtTickMark } from "../lib/format";
+import type { LevelDraw, LineDraw, MarkerDraw, OverlayDraw } from "../lib/overlay";
 
 const toData = (b: ChartBar) => ({ ...b, time: b.time as UTCTimestamp });
+
+const LEVEL_STYLES = { solid: LineStyle.Solid, dotted: LineStyle.Dotted, dashed: LineStyle.Dashed } as const;
+
+const toMarker = (m: MarkerDraw): SeriesMarker<Time> => ({
+  id: m.id,
+  time: m.time as UTCTimestamp,
+  position: m.position,
+  shape: m.shape,
+  color: m.color,
+  text: m.text,
+  size: m.size,
+});
+
+/** Brings the line series on the chart to exactly `lines`: new ones are added, changed ones redrawn, others removed. */
+function syncLines(chart: IChartApi, drawn: Map<string, ISeriesApi<"Line">>, lines: LineDraw[]): void {
+  const wanted = new Set(lines.map((line) => line.id));
+  for (const [id, series] of drawn) {
+    if (!wanted.has(id)) {
+      chart.removeSeries(series);
+      drawn.delete(id);
+    }
+  }
+  for (const line of lines) {
+    let series = drawn.get(line.id);
+    if (!series) {
+      series = chart.addSeries(LineSeries, { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      drawn.set(line.id, series);
+    }
+    series.applyOptions({ color: line.color, lineWidth: line.width, lineStyle: line.dashed ? LineStyle.Dashed : LineStyle.Solid });
+    series.setData(line.points.map((p) => ({ time: p.time as UTCTimestamp, value: p.value })));
+  }
+}
+
+/** Brings the horizontal price levels on the chart to exactly `levels`. */
+function syncLevels(series: ISeriesApi<"Candlestick">, drawn: Map<string, IPriceLine>, levels: LevelDraw[]): void {
+  const wanted = new Set(levels.map((level) => level.id));
+  for (const [id, line] of drawn) {
+    if (!wanted.has(id)) {
+      series.removePriceLine(line);
+      drawn.delete(id);
+    }
+  }
+  for (const level of levels) {
+    const options = {
+      price: level.price,
+      color: level.color,
+      lineWidth: 1 as const,
+      lineStyle: LEVEL_STYLES[level.style],
+      axisLabelVisible: true,
+      title: level.title,
+    };
+    const existing = drawn.get(level.id);
+    if (existing) existing.applyOptions(options);
+    else drawn.set(level.id, series.createPriceLine(options));
+  }
+}
 
 export interface ChartProps {
   bars: ChartBar[];
@@ -24,13 +85,18 @@ export interface ChartProps {
   /** The live bid as a dashed line. `live: false` draws it grey and labels it. Null draws nothing. */
   bid: { price: number; live: boolean } | null;
   label: string;
+  /** What the technical analysis adds on top of the candles (see lib/overlay.ts). Null or absent draws nothing extra. */
+  overlay?: OverlayDraw | null;
 }
 
-export function Chart({ bars, resetKey, digits, bid, label }: ChartProps) {
+export function Chart({ bars, resetKey, digits, bid, label, overlay = null }: ChartProps) {
   const host = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const lineRef = useRef<IPriceLine | null>(null);
+  const linesRef = useRef(new Map<string, ISeriesApi<"Line">>());
+  const levelsRef = useRef(new Map<string, IPriceLine>());
+  const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const shown = useRef<{ key: string; bars: ChartBar[] }>({ key: "", bars: [] });
 
   useEffect(() => {
@@ -74,6 +140,9 @@ export function Chart({ bars, resetKey, digits, bid, label }: ChartProps) {
       chart.remove();
       chartRef.current = seriesRef.current = null;
       lineRef.current = null;
+      linesRef.current.clear();
+      levelsRef.current.clear();
+      markersRef.current = null;
     };
   }, []);
 
@@ -97,6 +166,16 @@ export function Chart({ bars, resetKey, digits, bid, label }: ChartProps) {
     }
     shown.current = { key: resetKey, bars };
   }, [bars, resetKey]);
+
+  useEffect(() => {
+    const series = seriesRef.current;
+    const chart = chartRef.current;
+    if (!series || !chart) return;
+    syncLines(chart, linesRef.current, overlay?.lines ?? []);
+    syncLevels(series, levelsRef.current, overlay?.levels ?? []);
+    if (!markersRef.current) markersRef.current = createSeriesMarkers(series, []);
+    markersRef.current.setMarkers((overlay?.markers ?? []).map(toMarker));
+  }, [overlay]);
 
   const price = bid?.price;
   const live = bid?.live;

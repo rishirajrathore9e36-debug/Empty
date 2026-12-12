@@ -10,13 +10,14 @@ const PLANNED = PAGES.filter((p) => p.stage !== null);
 const SHARED = ["/api/health", "/api/safety", "/api/events", "/api/market/status", "/api/market/tick"];
 
 describe("Navigation", () => {
-  it("lists the thirteen pages in order and tells which ones wait for a later stage", () => {
+  it("lists the fourteen pages in order and tells which ones wait for a later stage", () => {
     boot("/");
     const links = nav().getAllByRole("link");
-    expect(links).toHaveLength(13);
+    expect(links).toHaveLength(14);
     expect(links.map((l) => l.querySelector("span")?.textContent)).toEqual([
       "Overview",
       "Live market",
+      "Analysis",
       "AI agent",
       "Signals",
       "Open positions",
@@ -30,7 +31,7 @@ describe("Navigation", () => {
       "Settings",
     ]);
     const stages = Object.fromEntries(links.map((l) => [l.querySelector("span")?.textContent, l.textContent?.match(/Stage (\d+)/)?.[1] ?? null]));
-    expect(stages).toMatchObject({ Overview: null, "Live market": null, "System logs": null, Settings: null, "AI agent": "7", Macro: "6", Risk: "9" });
+    expect(stages).toMatchObject({ Overview: null, "Live market": null, Analysis: null, "System logs": null, Settings: null, "AI agent": "7", Macro: "6", Risk: "9" });
   });
 
   it("marks the current page, and follows the address", async () => {
@@ -87,6 +88,8 @@ describe("Everything the dashboard asks the backend for", () => {
     }
     const asked = new Set(backend.calls.map((c) => c.path.split("?")[0]));
     expect([...asked].sort()).toEqual([
+      "/api/analysis/M15",
+      "/api/analysis/mtf",
       "/api/events",
       "/api/health",
       "/api/market/account",
@@ -97,9 +100,12 @@ describe("Everything the dashboard asks the backend for", () => {
       "/api/safety",
     ]);
     const declared = openapi.paths as unknown as Record<string, Record<string, unknown>>;
+    // A path with a value in it (/api/analysis/M15) is declared as a template (/api/analysis/{timeframe}).
+    const declaration = (path: string) =>
+      declared[path] ?? Object.entries(declared).find(([template]) => new RegExp(`^${template.replace(/\{[^}]+\}/g, "[^/]+")}$`).test(path))?.[1];
     for (const call of backend.calls) {
       const path = call.path.split("?")[0] as string;
-      expect(declared[path]?.[call.method.toLowerCase()], `${call.method} ${path}`).toBeDefined();
+      expect(declaration(path)?.[call.method.toLowerCase()], `${call.method} ${path}`).toBeDefined();
     }
     expect(backend.calls.filter((c) => c.method !== "GET")).toEqual([]);
     expect(FakeSocket.instances.length).toBeGreaterThan(0);

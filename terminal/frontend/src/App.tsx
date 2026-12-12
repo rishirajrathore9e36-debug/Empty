@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Shell } from "./components/Shell";
+import { Analysis } from "./pages/Analysis";
 import { LiveMarket } from "./pages/LiveMarket";
 import { Overview } from "./pages/Overview";
 import { Planned } from "./pages/Planned";
@@ -28,6 +29,8 @@ function Page({ page }: { page: PageDef }) {
       return <Overview />;
     case "market":
       return <LiveMarket />;
+    case "analysis":
+      return <Analysis />;
     case "logs":
       return <SystemLogs />;
     case "settings":
