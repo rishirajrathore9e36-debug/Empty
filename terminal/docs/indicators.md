@@ -315,8 +315,9 @@ flipped sign, a boundary moved by one), and runs the analysis tests. A damaged c
 SURVIVED, which means a rule has no test that pins it. It also adds a file that reads the clock, uses random numbers,
 opens a file or imports another part of the terminal and checks that the architecture tests refuse it.
 
-Result on 2026-12-07: all 273 damaged copies were caught (266 changes to formulas and rules, plus the 7 files
-above). The first full run had found 36 rules that no test pinned; each got a test. Two later survivors were not
+Result on 2026-12-12: all 293 damaged copies were caught (286 changes to formulas, rules and the chart overlay
+numbers, plus the 7 files above). On 2026-12-07, before the chart overlay existed, all 273 were caught (266 changes
+plus the 7 files). The first full run had found 36 rules that no test pinned; each got a test. Two later survivors were not
 test gaps: one change could not alter behaviour (it needed a state the code cannot reach) and was dropped from the
 list with a comment saying why, and the other exposed a dead search in the previous-day code, which was deleted
 after a comparison over 48,000 generated cases showed identical results before and after.
