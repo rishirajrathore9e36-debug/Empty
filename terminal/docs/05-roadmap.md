@@ -4,7 +4,7 @@ Twelve stages, in the order requested. A stage is **done** only when its backend
 against real inputs, its unit and integration tests pass, the documentation is updated and
 the result is reported. A stage that exists only as a user interface is not done.
 
-Status as of 2026-12-07:
+Status as of 2026-12-12:
 
 | stage | scope | status |
 | --- | --- | --- |
