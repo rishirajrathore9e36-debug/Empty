@@ -19,7 +19,7 @@ design, labelled with the stage that builds it. Nothing here claims behaviour th
 
 | container | runs on | job | stage |
 | --- | --- | --- | --- |
-| `frontend` | browser on the Mac | fourteen-page dashboard (React, TypeScript, Tailwind, Lightweight Charts) | 4 (**built**: five live pages, including the Stage 5 Analysis page, and nine "Not available" placeholders; the backend serves it when `GT_FRONTEND_DIR` is set; section 12) |
+| `frontend` | browser on the Mac | fourteen-page dashboard (React, TypeScript, Tailwind, Lightweight Charts) | 4 (**built**: six live pages, including the Stage 5 Analysis page and the Stage 6 Macro page, and eight "Not available" placeholders; the backend serves it when `GT_FRONTEND_DIR` is set; section 12) |
 | `backend` | Mac, native or Docker | modular monolith: API, WebSocket, analysis, agent, risk, execution | 2 (skeleton, safety kernel, events **built**), 3 (market data **built**), 5 (analysis **built**, section 13) |
 | `postgres` | Docker | system of record | 2 (compose file written, **not run**) |
 | `redis` | Docker | tick cache and fan-out between processes | 3 (declared, off by default) |
@@ -48,7 +48,9 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
     scripts/smoke_market.py       real backend + real bridge process, MT5 test double behind it
     scripts/fake_mt5_bridge.py    TEST HARNESS: the real bridge on top of the MT5 test double
     scripts/smoke_dashboard.py    real backend + real bridge process + real headless Chromium
-    scripts/mutation_check_frontend.py  breaks the dashboard in 36 ways, expects the tests to fail
+    scripts/mutation_check_frontend.py  breaks the dashboard in 58 ways, expects the tests to fail
+    scripts/mutation_check_macro.py     breaks the Stage 6 macro rules and import limits, expects the tests to fail
+    scripts/record_macro_fixtures.py    writes the dashboard's recorded macro replies from synthetic providers
     scripts/export_openapi.py     writes or checks the OpenAPI copy that the dashboard's types come from
     scripts/third_party_notices.py  writes the licence notices shipped with the dashboard
     backend/
@@ -369,7 +371,7 @@ will decide what tick history the backtester needs.
  |  ActivityStream: reconnects with         |<===>| /ws/activity                            |
  |  since=<last sequence number>            | WS  | /api/events                             |
  | pages: Overview, Live market, System     |     | static files at /   (GT_FRONTEND_DIR)   |
- |  logs, Settings, and nine "Not available"|     |                                         |
+ |  logs, Settings, Macro, 8 placeholders   |     |                                         |
  +------------------------------------------+     +-----------------------------------------+
 ```
 
@@ -387,9 +389,10 @@ What each part asks the backend for:
 | Overview | `GET /api/market/account` with the admin token, only after a token has been entered | 10 s |
 | Live market | `GET /api/market/candles?timeframe=&limit=600`, `GET /api/market/symbol`; `POST /api/market/candles/sync` with the token (a button). Only while at least one kind of mark is ticked: `GET /api/analysis/{timeframe}/overlay?limit=600` (no token) | candles 5 s, symbol 60 s, overlay 10 s |
 | Analysis | `GET /api/analysis/mtf?limit=600`, `GET /api/analysis/{timeframe}?limit=600` for the chosen timeframe, `GET /api/market/symbol` (all GET, no token) | all timeframes 15 s, one timeframe 10 s |
+| Macro (Stage 6) | `GET /api/macro/series`, `/api/macro/calendar`, `/api/macro/bias`, `/api/macro/restriction` (all GET, no token) | series 60 s, calendar 30 s, bias 60 s, restriction 15 s |
 | System logs | nothing of its own: it shows the list that the stream keeps (newest 1000) | live |
 | Settings | `POST /api/safety/mode` and `POST /api/safety/kill-switch/release` with the token (buttons) | on click |
-| the nine pages with no backend yet | nothing | none |
+| the eight pages with no backend yet | nothing | none |
 
 A test walks all fourteen pages and fails if the dashboard asks for an address that is not an
 operation in the backend's OpenAPI document, or changes anything on the server merely by looking.
