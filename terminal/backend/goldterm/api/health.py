@@ -12,7 +12,6 @@ from .deps import get_core
 router = APIRouter()
 
 # Not built yet. These are reported as they are, never as healthy.
-_MACRO = {"status": "unavailable", "detail": "No macro provider is configured (Stage 6)."}
 _AGENT = {"status": "not_configured", "detail": "The Claude agent is not built yet (Stage 7)."}
 
 
@@ -35,6 +34,11 @@ def health(core: Core = Depends(get_core)) -> dict:
     except Exception as exc:
         broker = market_data = {"status": "error", "detail": type(exc).__name__}
 
+    try:
+        macro = core.macro.component()
+    except Exception as exc:
+        macro = {"status": "error", "detail": type(exc).__name__}
+
     blockers = ["execution: not built yet (Stage 10)"]
     if database["status"] != "ok":
         blockers.append("database: %s" % database["status"])
@@ -51,7 +55,7 @@ def health(core: Core = Depends(get_core)) -> dict:
         "safety": safety,
         "broker": broker,
         "market_data": market_data,
-        "macro": _MACRO,
+        "macro": macro,
         "agent": _AGENT,
         "trading_ready": {"ready": not blockers, "blockers": blockers},
     }

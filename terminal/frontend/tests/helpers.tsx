@@ -5,6 +5,7 @@ import { vi } from "vitest";
 import { TIMEFRAMES } from "../src/api/types";
 import type { SocketLike } from "../src/lib/activityStream";
 import replies from "./analysisReplies.json";
+import macro from "./macroReplies.json";
 import { account, candles, event, realHealth, realSafety, realStatus, realTick, symbolSpec } from "./fixtures";
 
 export interface Call {
@@ -107,6 +108,16 @@ function analysisRoutes(): Record<string, Route> {
   return routes;
 }
 
+/** The macro replies of the real backend code on SYNTHETIC data (scripts/record_macro_fixtures.py): a working install. */
+function macroRoutes(): Record<string, Route> {
+  return {
+    "GET /api/macro/series": () => ({ body: macro.working_series }),
+    "GET /api/macro/calendar": () => ({ body: macro.working_calendar }),
+    "GET /api/macro/bias": () => ({ body: macro.working_bias }),
+    "GET /api/macro/restriction": () => ({ body: macro.working_restriction }),
+  };
+}
+
 /** The routes of a backend that is working: every GET answers with a recorded reply. Override per test. */
 export function healthyRoutes(over: Record<string, Route> = {}): Record<string, Route> {
   return {
@@ -119,6 +130,7 @@ export function healthyRoutes(over: Record<string, Route> = {}): Record<string, 
     "GET /api/market/candles": (call) => ({ body: candles(timeframeOf(call), MINUTES) }),
     "GET /api/market/account": () => ({ body: account }),
     ...analysisRoutes(),
+    ...macroRoutes(),
     ...over,
   };
 }

@@ -82,11 +82,28 @@ def start_backend(tmp):
     env = dict(os.environ, PYTHONPATH=str(BACKEND), PYTHONDONTWRITEBYTECODE="1",
                GT_DATABASE_URL="sqlite:///%s/dash.db" % tmp, GT_ADMIN_TOKEN=TOKEN, GT_FRONTEND_DIR=str(DIST),
                GT_ALLOWED_ORIGINS=BASE, GT_BRIDGE_URL="http://127.0.0.1:%d" % BRIDGE_PORT, GT_BRIDGE_READ_KEY=KEY,
+               GT_CALENDAR_FILE=os.path.join(tmp, "calendar.csv"),
                GT_SYMBOL="XAUUSD-VIP", GT_MARKET_POLL_SECONDS="1", GT_CANDLE_SYNC_SECONDS="2",
                GT_CANDLE_TIMEFRAMES="M1,M5", GT_CANDLE_BACKFILL="60", GT_BRIDGE_TIMEOUT_SECONDS="2")
     return subprocess.Popen([sys.executable, "-B", "-m", "uvicorn", "goldterm.app:create_app", "--factory", "--host", "127.0.0.1",
                              "--port", str(API_PORT), "--log-level", "warning"], cwd=BACKEND, env=env,
                             stdout=open(os.path.join(tmp, "backend.log"), "w"), stderr=subprocess.STDOUT)
+
+
+def write_calendar(path):
+    """A SYNTHETIC economic calendar for the Macro page: made-up releases, times relative to now, written in the format
+    the backend reads (terminal/docs/macro.md). The names say synthetic. One release is ten minutes away, so the news
+    restriction is in force. No macro data provider is configured in this run, so the series stay unavailable."""
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    rows = [("CPI m/m (synthetic)", "cpi", "high", now - timedelta(hours=26), "0.4", "0.3", "0.2", "% m/m"),
+            ("SYNTHETIC release (smoke test)", "other", "high", now + timedelta(minutes=10), "", "1", "0.9", "index"),
+            ("Nonfarm payrolls (synthetic)", "nfp", "high", now + timedelta(hours=30), "", "180", "150", "thousand"),
+            ("Fed rate decision (synthetic)", "fed_rate", "high", now + timedelta(days=3), "", "4.5", "4.5", "%")]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("release_time_utc,name,category,impact,actual,forecast,previous,unit,country\n")
+        for name, cat, impact, when, actual, forecast, previous, unit in rows:
+            f.write("%s,%s,%s,%s,%s,%s,%s,%s,US\n" % (when.strftime("%Y-%m-%dT%H:%M:%SZ"), name, cat, impact, actual, forecast, previous, unit))
 
 
 def stop(proc):
@@ -223,6 +240,7 @@ def main():
     bridge, backend = start_bridge(tmp, "bridge.log"), None
     try:
         # Candles for the timeframes the MT5 test double does not supply: SYNTHETIC, see seed_synthetic_candles.
+        write_calendar(os.path.join(tmp, "calendar.csv"))
         seed_synthetic_candles(os.path.join(tmp, "dash.db"))
         print("seeded SYNTHETIC D1, H4, H1 and M15 candles (a seeded random walk, not broker data)", flush=True)
         backend = start_backend(tmp)
@@ -240,6 +258,8 @@ def main():
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" and healthy[0] else None)
             asked = []  # every analysis request the page makes: (method, url, headers)
             page.on("request", lambda r: asked.append((r.method, r.url, r.headers)) if "/api/analysis" in r.url else None)
+            asked_macro = []  # every macro request the page makes
+            page.on("request", lambda r: asked_macro.append((r.method, r.url, r.headers)) if "/api/macro" in r.url else None)
 
             page.goto(BASE + "/")
             check("the backend serves the dashboard", page.title() == "Gold Terminal")
@@ -471,6 +491,43 @@ def main():
                   wait_for(lambda: page.get_by_role("table", name="Bias of each timeframe").count() > 0 and len(asked) > seen + 1, 15)
                   and all(m == "GET" and "x-admin-token" not in h for m, _, h in asked[seen:]),
                   (seen, len(asked), [(m, u) for m, u, _ in asked[seen:seen + 3]]))
+            # ---- The Macro page, from a SYNTHETIC calendar file and no data provider -------------------------------
+            seen = len(asked_macro)
+            go(page, "Macro")
+            releases = page.get_by_role("table", name="Releases")
+            check("the Macro page lists the four releases in the calendar file",
+                  wait_for(lambda: releases.get_by_role("row").count() == 5, 15), releases.get_by_role("row").count())
+            cal = http("GET", "/api/macro/calendar")[1]
+            check("the calendar's state, source and file time come from the backend",
+                  cal["calendar"]["state"] == "ok" and cal["calendar"]["source"] == "calendar file calendar.csv"
+                  and cal["total_events"] == 4 and len(cal["events"]) == 4, cal["calendar"])
+            cpi_row = releases.get_by_role("row").filter(has_text="CPI m/m (synthetic)")
+            check("a released item shows the actual, the forecast and the previous figure from the file",
+                  cpi_row.count() == 1 and all(t in cpi_row.inner_text() for t in ("0.4 % m/m", "0.3 % m/m", "0.2 % m/m", "above the forecast")),
+                  cpi_row.inner_text() if cpi_row.count() else "no row")
+            nfp_row = releases.get_by_role("row").filter(has_text="Nonfarm payrolls (synthetic)")
+            check("a coming item says it has not been released and shows no invented actual",
+                  nfp_row.count() == 1 and "not released" in nfp_row.inner_text() and "180 thousand" in nfp_row.inner_text())
+            restriction = http("GET", "/api/macro/restriction")[1]
+            check("the backend says trading is restricted, because a high-impact release is ten minutes away",
+                  restriction["state"] == "restricted" and restriction["active"][0]["name"] == "SYNTHETIC release (smoke test)", restriction)
+            check("the page shows the restriction and the release inside its window",
+                  wait_for(lambda: page.get_by_text("SYNTHETIC release (smoke test) is inside its window.").count() > 0, 20))
+            series_table = page.get_by_role("table", name="Series")
+            check("with no data provider every series says unavailable and why, and none shows a number",
+                  wait_for(lambda: series_table.get_by_role("row").count() == 13, 15)
+                  and series_table.get_by_text("no macro data provider is configured (set GT_MACRO_PROVIDER)").count() == 12
+                  and series_table.get_by_text("Unavailable", exact=True).count() >= 36)
+            check("the bias says there is not enough data", page.get_by_text("not enough data").count() > 0
+                  and http("GET", "/api/macro/bias")[1]["bias"] == "insufficient_data")
+            check("no FRED notice is shown when FRED is not in use", page.get_by_text("uses the FRED").count() == 0)
+            check("the Macro page asked with GET and no token, although the admin token is set",
+                  len(asked_macro) > seen and all(m == "GET" and "x-admin-token" not in h for m, _, h in asked_macro[seen:]),
+                  [(m, u) for m, u, _ in asked_macro[seen:seen + 3]])
+            check("the health page entry for macro says not configured",
+                  http("GET", "/api/health")[1]["macro"]["status"] == "not_configured")
+            page.screenshot(path=str(shots / "macro.png"), full_page=True)
+
             go(page, "Overview")
             check("no browser errors while everything was healthy", not errors, errors[:3])
 

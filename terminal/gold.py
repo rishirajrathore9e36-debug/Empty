@@ -5,6 +5,7 @@
     python3 gold.py terminal   on the Mac (or any computer): starts the backend and the dashboard
     python3 gold.py address    shows this computer's address on your Wi-Fi
     python3 gold.py status     shows what is set up (never a secret)
+    python3 gold.py macro      Mac: choose the macro data (a FRED key typed hidden, an economic calendar file)
     python gold.py key         on the Windows laptop: shows the bridge key, only when you ask
     python3 gold.py token      shows the admin token, only when you ask
 
@@ -84,6 +85,17 @@ def write_settings(path: Path, values: Dict[str, str]) -> None:
         if "\n" in value or "\r" in value:
             raise ValueError("%s must be a single line" % name)
     write_private(path, "".join("%s=%s\n" % (name, value) for name, value in values.items()))
+
+
+FRED_KEY = re.compile(r"[a-z0-9]{32}")
+
+
+def valid_fred_key(text: str) -> str:
+    """A FRED key is 32 lowercase letters and digits. The text of a wrong one is never repeated back."""
+    key = (text or "").strip()
+    if not FRED_KEY.fullmatch(key):
+        raise ValueError("that is not a FRED key: it is 32 lowercase letters and digits (make one for free on the FRED website)")
+    return key
 
 
 def ask(prompt: str, default: Optional[str] = None, secret: bool = False) -> str:
@@ -513,6 +525,8 @@ def cmd_terminal(args: argparse.Namespace) -> int:
             die("the backend did not start. Scroll up for the reason (often: the port %d is already in use)." % port)
         market = (health.get("market_data") or {}).get("status", "unknown")
         say("Backend is up. Market data: %s%s" % (market, "" if market == "ok" else " (it can take a few seconds after the bridge connects)"))
+        say("Macro data: %s%s" % ((health.get("macro") or {}).get("status", "unknown"),
+                                  " (run `python3 gold.py macro` to choose a source)" if (health.get("macro") or {}).get("status") == "not_configured" else ""))
         if dist is not None:
             say("Dashboard: http://127.0.0.1:%d/" % port)
             if not args.no_browser:
@@ -553,8 +567,48 @@ def cmd_status(args: argparse.Namespace) -> int:
     say("Bridge address (Mac):   %s" % (terminal.get("GT_BRIDGE_URL") or "(not set)"))
     say("Bridge key saved (Mac): %s" % yes(bool(terminal.get("GT_BRIDGE_READ_KEY"))))
     say("Admin token made:       %s" % yes(bool(terminal.get("GT_ADMIN_TOKEN"))))
+    say("Macro data from FRED:   %s (key saved: %s)" % ("on" if terminal.get("GT_MACRO_PROVIDER") == "fred" else "off",
+                                                         yes(bool(terminal.get("GT_FRED_API_KEY")))))
+    say("Economic calendar file: %s" % (terminal.get("GT_CALENDAR_FILE") or "(not set)"))
     say("Dashboard built:        %s" % yes((HERE / "frontend" / "dist" / "index.html").is_file()))
     say("Environment made:       %s" % yes(venv_python(HOME / "venv").is_file()))
+    return 0
+
+
+def cmd_macro(args: argparse.Namespace) -> int:
+    """Choose the macro data. The FRED key is typed hidden and kept only in the local settings file."""
+    file = HOME / "terminal.settings"
+    values = read_settings(file)
+    changed = False
+    if args.no_fred:
+        changed |= values.pop("GT_MACRO_PROVIDER", None) is not None
+        changed |= values.pop("GT_FRED_API_KEY", None) is not None
+    if args.fred:
+        say("FRED is the St. Louis Fed's free data service. Make a free key on its website (fred.stlouisfed.org, "
+            "My Account, API Keys). It is for you only: do not share it or paste it into chats.")
+        try:
+            values["GT_FRED_API_KEY"] = valid_fred_key(ask("FRED key (hidden as you type)", None, secret=True))
+        except ValueError as problem:
+            die(str(problem))
+        values["GT_MACRO_PROVIDER"] = "fred"
+        changed = True
+    if args.calendar_file:
+        path = Path(args.calendar_file).expanduser().resolve()
+        if not path.is_file():
+            die("there is no file at %s" % path)
+        values["GT_CALENDAR_FILE"] = str(path)
+        changed = True
+    if args.no_calendar:
+        changed |= values.pop("GT_CALENDAR_FILE", None) is not None
+    if changed:
+        try:
+            write_settings(file, values)
+        except ValueError as problem:
+            die(str(problem))
+        say("Saved. Restart `python3 gold.py terminal` for it to take effect.")
+    say("Macro data from FRED:   %s" % ("on" if values.get("GT_MACRO_PROVIDER") == "fred" else "off"))
+    say("FRED key saved:         %s" % ("yes" if values.get("GT_FRED_API_KEY") else "no"))
+    say("Economic calendar file: %s" % (values.get("GT_CALENDAR_FILE") or "(not set)"))
     return 0
 
 
@@ -602,6 +656,13 @@ def build_parser() -> argparse.ArgumentParser:
     terminal.add_argument("--build", action="store_true", help="build the dashboard again even if it is built")
     terminal.add_argument("--no-build", action="store_true", help="never run npm")
     terminal.set_defaults(run=cmd_terminal)
+
+    macro = sub.add_parser("macro", help="Mac: choose the macro data (FRED key, economic calendar file)")
+    macro.add_argument("--fred", action="store_true", help="ask for a FRED key (typed hidden) and turn FRED on")
+    macro.add_argument("--no-fred", action="store_true", help="turn FRED off and forget the key")
+    macro.add_argument("--calendar-file", help="a CSV economic calendar you supply (format: docs/macro.md)")
+    macro.add_argument("--no-calendar", action="store_true", help="stop using a calendar file")
+    macro.set_defaults(run=cmd_macro)
 
     for name, func, text in (("address", cmd_address, "show this computer's address on your Wi-Fi"),
                              ("status", cmd_status, "show what is set up (never a secret)"),

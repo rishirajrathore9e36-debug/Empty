@@ -26,7 +26,7 @@ design, labelled with the stage that builds it. Nothing here claims behaviour th
 | `mt5-bridge` | Windows PC or VM on the LAN | the only process holding an MT5 session; narrow signed API; its own hard limits | 3 |
 | MetaTrader 5 terminal | same Windows machine | VT Markets account session | 3 |
 | Anthropic API | internet | Claude calls for the agent | 7 |
-| macro providers | internet | economic series and calendar (none chosen yet) | 6 |
+| macro providers | internet | FRED (economic series, your own key) and a calendar CSV you supply | 6 (built) |
 
 The backend is one process on purpose. Modules talk through function calls and the event log, not
 through a network, so a stage can be tested without standing up the others.
@@ -66,7 +66,7 @@ day-trader-skill/                 original repository (trader-* folders, tests/,
         api/                      health, events, safety, market, analysis, WebSocket (built)
         marketdata/               bridge client, server clock, freshness, candles     (built, stage 3)
         analysis/                 indicators, structure, regime, levels, multi-timeframe (built, stage 5)
-        macro/                    providers, calendar, bias                           stage 6
+        macro/                    FRED and calendar-file providers, bias, restrictions (built, stage 6)
         agent/                    tools, workflow, proposal schema                    stage 7
         strategies/               ten strategy plugins                                stage 8
         risk/                     independent risk engine, sizing                     stage 9
@@ -238,7 +238,7 @@ real accounts unless enabled on the Windows side.
 | `system_state` | persisted mode, kill switch, arming state **(built)** | 2 |
 | `candles` | completed candles, UTC time plus the broker's own timestamp, offset used and whether it was observed or assumed **(built)** | 3 |
 | `symbols`, `account_snapshots` | stored symbol specifications and account history (today they are read live from the bridge and not stored) | later |
-| `macro_observations`, `calendar_events` | macro data with source and timestamps | 6 |
+| `macro_observations`, `calendar_events` | **not built, on purpose:** FRED's terms forbid storing its content, so macro data is held in memory for one refresh interval and the calendar is read from your file | n/a |
 | `agent_runs`, `tool_calls`, `proposals` | what the agent was asked, called and proposed | 7 |
 | `risk_decisions` | every approval and rejection with its inputs and hash | 9 |
 | `order_intents`, `orders`, `fills`, `positions` | execution ledger | 10 |
@@ -482,3 +482,47 @@ by default) and shows it on its Analysis page; it holds no analysis logic of its
 shape it does not recognise. If the newest complete daily candle is more than 4 days before the analysed candle the
 page says the previous day levels are out of date and the chart labels the day lines with their age. **Not done:** a
 run over a long history of real broker candles, and a look at the chart marks by you on your own screen.
+
+## 14. Macro intelligence (Stage 6)
+
+```
+ FRED (your own key) --> providers/fred.py --+
+                                             |--> service.py (one in-memory snapshot,  --> bias.py         --> GET /api/macro/bias
+ your calendar CSV ---> providers/            |     refreshed at most every 15 minutes)   restrictions.py --> GET /api/macro/restriction
+                        calendar_file.py ----+                                                              GET /api/macro/series, /calendar
+```
+
+Everything is in `goldterm.macro`, which imports only the standard library and nothing else from the terminal.
+Only `providers/fred.py` and `providers/calendar_file.py` touch the network or the file system, and nothing in the
+package opens a file for writing or reads the wall clock (the clock is handed in). `bias.py` and
+`restrictions.py` are pure functions of the data and the time they are given. Layering tests enforce all of
+this and also forbid `goldterm.agent`, `goldterm.analysis` and `goldterm.marketdata` from importing it.
+
+Rules the design follows, with the reason:
+
+* **No FRED content is stored.** FRED's terms forbid it. The service holds one snapshot in memory, refetches
+  before serving anything older than `GT_MACRO_REFRESH_SECONDS`, and shows "unavailable" if a fetch fails
+  instead of serving the previous numbers.
+* **The agent cannot import it.** FRED forbids use of its API in connection with AI or machine learning systems.
+  Stage 7 has to decide whether and how any macro result may reach the agent.
+* **The bias is a written rule, not a model.** One vote per family (rates, dollar, Fed policy, data surprises),
+  weights 0.30, 0.25, 0.20, 0.25, a threshold of 0.4, and `insufficient_data` when fewer than two families can
+  vote. Stale or unavailable series do not vote. Every vote lists its data points. Thresholds and the way a
+  surprise is read are in `docs/macro.md`.
+* **The news restriction fails closed.** `restricted` when a high-impact release is inside its window (even if
+  the calendar is old), `unknown` when the calendar is missing, stale, partly unreadable or too short, `clear`
+  only when none of that holds. Stage 9 must treat `unknown` like `restricted`.
+* **Nothing is invented.** No default values, no estimated release times, no AI-written news. A calendar row
+  that cannot be read is rejected with its line number.
+
+| endpoint | answers |
+| --- | --- |
+| `GET /api/macro/series` | the twelve series with state, reason, source, latest and previous value, change and recent history; the topics not provided; the FRED notice and link when FRED is the source |
+| `GET /api/macro/calendar?days_back=7&days_ahead=14` | releases from the file, rejected rows, the file's state and time |
+| `GET /api/macro/bias` | the bias, the score, the votes by family, the factors and their data, what could not be read |
+| `GET /api/macro/restriction` | `clear`, `restricted` or `unknown`, the reason, the releases in force and the next release |
+
+All four are read only, need no token, and the dashboard asks for them with GET and no token. The health
+entry `macro` reads `not_configured`, `ok`, `delayed` or `unavailable`, and never fetches. Events:
+`macro.provider_unavailable`, `macro.provider_recovered` and `macro.restriction_changed`, each only when the
+state really changes. **Not done:** a run against the real FRED service and a real calendar file.

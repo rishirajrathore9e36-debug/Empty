@@ -4,6 +4,7 @@ The agent can propose but must never be able to approve or submit, so it has no 
 the risk engine, the execution service or the safety kernel. These tests fail if that changes.
 """
 import ast
+import sys
 from pathlib import Path
 
 PKG = Path(__file__).resolve().parents[1] / "goldterm"
@@ -12,8 +13,10 @@ LEAVES = ["goldterm.agent", "goldterm.execution", "goldterm.risk", "goldterm.api
           "goldterm.core"]
 RULES = {
     # the AI side: no execution, no safety mutators, no risk engine, no database, no old scripts
+    # goldterm.macro is here on purpose: FRED's terms of use forbid using its data with AI systems, so the agent
+    # package has no import path to the macro data (see terminal/docs/macro.md)
     "goldterm.agent": ["goldterm.execution", "goldterm.safety", "goldterm.risk", "goldterm.api",
-                       "goldterm.db", "goldterm.legacy", "goldterm.app", "goldterm.core"],
+                       "goldterm.db", "goldterm.legacy", "goldterm.app", "goldterm.core", "goldterm.macro"],
     # risk is independent of the AI and of execution
     "goldterm.risk": ["goldterm.agent", "goldterm.execution", "goldterm.api", "goldterm.app", "goldterm.core"],
     # the kernel is a leaf: it depends only on db, events, time and (for typing) config
@@ -24,12 +27,18 @@ RULES = {
     "goldterm.legacy": LEAVES + ["goldterm.safety", "goldterm.db", "goldterm.events"],
     # market data reads prices and stores candles: it knows nothing of orders, risk, safety, the AI or the web layer
     "goldterm.marketdata": ["goldterm.agent", "goldterm.execution", "goldterm.risk", "goldterm.safety",
-                            "goldterm.api", "goldterm.app", "goldterm.core", "goldterm.legacy"],
+                            "goldterm.api", "goldterm.app", "goldterm.core", "goldterm.legacy", "goldterm.macro"],
     # analysis is arithmetic on bars it is handed: no database, feed, clock, settings, web layer, AI or order side.
     # It cannot fetch a price or send anything, so what it reports can only come from the OHLC it was given.
     "goldterm.analysis": ["goldterm.agent", "goldterm.execution", "goldterm.risk", "goldterm.safety", "goldterm.api",
                           "goldterm.app", "goldterm.core", "goldterm.legacy", "goldterm.db", "goldterm.events",
-                          "goldterm.marketdata", "goldterm.config", "goldterm.timeutil"],
+                          "goldterm.marketdata", "goldterm.config", "goldterm.timeutil", "goldterm.macro"],
+    # macro is arithmetic and file/web reading on its own: it imports nothing else from goldterm, so it cannot
+    # read a price, reach the database, change a safety state or talk to the order side. The event bus and the
+    # clock are handed to it as plain functions.
+    "goldterm.macro": ["goldterm.agent", "goldterm.execution", "goldterm.risk", "goldterm.safety", "goldterm.api",
+                       "goldterm.app", "goldterm.core", "goldterm.legacy", "goldterm.db", "goldterm.events",
+                       "goldterm.marketdata", "goldterm.analysis", "goldterm.config", "goldterm.timeutil"],
 }
 DYNAMIC_CALLS = {"exec", "eval", "__import__", "compile"}
 LOADER = "legacy/loader.py"
@@ -202,3 +211,110 @@ def test_the_layering_rule_for_analysis_is_enforced_with_the_real_rules(tmp_path
 def test_the_ai_side_may_read_analysis_but_analysis_may_not_read_the_ai_side():
     assert "goldterm.analysis" not in RULES["goldterm.agent"]
     assert "goldterm.agent" in RULES["goldterm.analysis"]
+
+
+# ----------------------------------------------------------------- macro (Stage 6)
+PURE_MACRO = ("types", "catalog", "bias", "restrictions")
+NO_IO_IMPORTS = {"os", "socket", "ssl", "urllib", "http", "subprocess", "threading", "io", "pathlib", "csv", "json",
+                 "shutil", "tempfile", "sqlite3", "logging"}
+
+
+def test_the_layering_rule_for_macro_is_enforced_with_the_real_rules(tmp_path):
+    pkg = tmp_path / "goldterm"
+    for d in ("macro", "db", "execution", "agent", "analysis", "marketdata", "events"):
+        (pkg / d).mkdir(parents=True)
+        (pkg / d / "__init__.py").write_text("")
+    (pkg / "__init__.py").write_text("")
+    (pkg / "config.py").write_text("")
+    (pkg / "timeutil.py").write_text("")
+    (pkg / "macro" / "fine.py").write_text("import json\nfrom . import fine\n")
+    (pkg / "macro" / "store.py").write_text("from ..db import session\n")
+    (pkg / "macro" / "feed.py").write_text("from goldterm.marketdata import read\n")
+    (pkg / "macro" / "bus.py").write_text("from ..events import bus\n")
+    (pkg / "macro" / "orders.py").write_text("import goldterm.execution\n")
+    (pkg / "macro" / "clock.py").write_text("from .. import timeutil\n")
+    (pkg / "agent" / "peek.py").write_text("from goldterm.macro import bias\n")
+    (pkg / "analysis" / "peek.py").write_text("from ..macro import bias\n")
+    found = scan(pkg, "goldterm", RULES)
+    for module in ("store", "feed", "bus", "orders", "clock"):
+        assert any("goldterm.macro.%s imports" % module in p for p in found), module
+    assert any("goldterm.agent.peek imports goldterm.macro" in p for p in found)
+    assert any("goldterm.analysis.peek imports" in p for p in found)
+    assert not any("macro.fine" in p for p in found)
+
+
+def test_the_agent_may_not_import_macro_and_macro_may_not_import_the_agent():
+    assert "goldterm.macro" in RULES["goldterm.agent"] and "goldterm.agent" in RULES["goldterm.macro"]
+
+
+def test_the_macro_package_uses_only_the_standard_library_and_itself():
+    stdlib = set(sys.stdlib_module_names)
+    for path in (PKG / "macro").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and not node.level:
+                names = [node.module or ""]
+            else:
+                continue
+            for name in names:
+                assert name.split(".")[0] in stdlib or name == "__future__", (path.name, name)
+
+
+def test_the_pure_macro_modules_do_no_input_or_output_and_read_no_clock():
+    for stem in PURE_MACRO:
+        path = PKG / "macro" / (stem + ".py")
+        text = path.read_text(encoding="utf-8")
+        tree = ast.parse(text)
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Import, ast.ImportFrom)) and not getattr(node, "level", 0):
+                names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+                for name in names:
+                    assert name.split(".")[0] not in NO_IO_IMPORTS, (stem, name)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                assert node.func.id not in ("open", "print", "input"), (stem, node.func.id)
+
+
+def test_the_macro_package_never_opens_a_file_for_writing():
+    """FRED's terms forbid storing its content. Nothing in goldterm.macro writes a file or a database row."""
+    for path in (PKG / "macro").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open":
+                mode = None
+                if len(node.args) > 1 and isinstance(node.args[1], ast.Constant):
+                    mode = node.args[1].value
+                for kw in node.keywords:
+                    if kw.arg == "mode" and isinstance(kw.value, ast.Constant):
+                        mode = kw.value.value
+                assert mode in (None, "r", "rb"), (path.name, mode)
+            if isinstance(node, ast.Attribute) and node.attr in ("write_text", "write_bytes", "unlink", "rename",
+                                                                 "mkdir", "makedirs", "remove"):
+                raise AssertionError("%s uses %s" % (path.name, node.attr))
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "os":
+                assert node.attr in ("stat", "path"), (path.name, "os." + node.attr)
+
+
+def test_only_the_calendar_and_fred_providers_touch_files_or_the_network():
+    touching = set()
+    for path in (PKG / "macro").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and not node.level:
+                names = [node.module or ""]
+            else:
+                continue
+            if any(n.split(".")[0] in ("urllib", "socket", "http", "ssl", "os") for n in names):
+                touching.add(path.relative_to(PKG / "macro").as_posix())
+    assert touching == {"providers/fred.py", "providers/calendar_file.py"}
+
+
+def test_no_macro_file_reads_the_wall_clock_or_sleeps():
+    """The clock is handed in, so the rules can be tested at any date and cannot disagree with each other."""
+    for path in (PKG / "macro").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        for banned in (".now(", ".utcnow(", "time.time", "time.sleep", "monotonic"):
+            assert banned not in text, (path.name, banned)

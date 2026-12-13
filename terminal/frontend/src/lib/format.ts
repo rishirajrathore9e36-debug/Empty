@@ -82,3 +82,25 @@ export const fmtDaysBefore = (n: number): string => `${n} ${n === 1 ? "day" : "d
 
 /** A share between 0 and 1 as a whole percentage. */
 export const fmtShare = (n: number): string => `${Math.round(n * 100)}%`;
+
+const NUMBER = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
+/** A series value or release figure as received: thousands separated, no more than four decimals, no padding. */
+export const fmtNumber = (n: number): string => NUMBER.format(n);
+
+/** A change with its sign: +0.15, -0.2 and 0 (never -0). */
+export function fmtChange(n: number): string {
+  const text = NUMBER.format(n);
+  return n > 0 && text !== "0" ? `+${text}` : text === "-0" ? "0" : text;
+}
+
+/** A moment from the backend (ISO, UTC) in the viewer's own time zone: "10 Dec, 13:30". */
+export function fmtIsoLocal(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : dayAndTime.format(d);
+}
+
+/** The same moment in UTC, for the sources that publish in UTC: "2026-12-10 13:30 UTC". */
+export function fmtIsoUtc(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}

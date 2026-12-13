@@ -8,7 +8,7 @@ export interface PageDef {
   willShow: string[];
 }
 
-/** The thirteen pages of the original specification, in its order, and Analysis, which Stage 5 added after Live market. */
+/** The thirteen pages of the original specification, in its order, and Analysis, which Stage 5 added after Live market. Macro went live in Stage 6. */
 export const PAGES: PageDef[] = [
   { id: "overview", path: "/", label: "Overview", stage: null, needs: "", willShow: [] },
   { id: "market", path: "/market", label: "Live market", stage: null, needs: "", willShow: [] },
@@ -43,14 +43,7 @@ export const PAGES: PageDef[] = [
     needs: "the execution service",
     willShow: ["Real and simulated positions", "Position management for authorised users"],
   },
-  {
-    id: "macro",
-    path: "/macro",
-    label: "Macro",
-    stage: 6,
-    needs: "macro data providers",
-    willShow: ["Economic calendar", "Yields and the dollar index", "Gold-related news", "The macroeconomic bias and the data behind it"],
-  },
+  { id: "macro", path: "/macro", label: "Macro", stage: null, needs: "", willShow: [] },
   {
     id: "strategies",
     path: "/strategies",

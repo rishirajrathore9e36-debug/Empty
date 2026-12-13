@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
-import type { Bias, MtfReply, MtfTimeframe, Setup, Snapshot } from "../api/analysisTypes";
+import type { MtfReply, MtfTimeframe, Setup, Snapshot } from "../api/analysisTypes";
 import { api } from "../api/endpoints";
 import type { ApiError } from "../api/http";
 import type { Timeframe } from "../api/types";
-import { NoData, Row, Tile } from "../components/parts";
+import { BiasLabel, NoData, Row, Tile } from "../components/parts";
 import { TimeframePicker } from "../components/TimeframePicker";
 import { fmtBarsAgo, fmtDaysBefore, fmtLocalDateTime, fmtPrice, fmtScore, fmtShare, viewerTimeZone } from "../lib/format";
 import { ANALYSIS_CANDLES, levelsAreOld } from "../lib/overlay";
@@ -11,26 +11,6 @@ import { words } from "../lib/status";
 import { usePoller } from "../state/poller";
 
 const NOT_YET = "Not enough candles yet";
-
-const BIAS_LOOK: Record<Bias, { glyph: string; color: string; word: string }> = {
-  bullish: { glyph: "▲", color: "text-up", word: "bullish" },
-  bearish: { glyph: "▼", color: "text-down", word: "bearish" },
-  neutral: { glyph: "●", color: "text-mute", word: "neutral" },
-  insufficient_data: { glyph: "○", color: "text-mute", word: "not enough data" },
-};
-
-/** A bias with a glyph and a word, so it never depends on colour alone. */
-function BiasLabel({ bias }: { bias: Bias }) {
-  const look = BIAS_LOOK[bias];
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span aria-hidden="true" className={look.color}>
-        {look.glyph}
-      </span>
-      <span>{look.word}</span>
-    </span>
-  );
-}
 
 const voteWord = (vote: number | null): string => (vote === null ? "no vote" : vote > 0 ? "up" : vote < 0 ? "down" : "neutral");
 

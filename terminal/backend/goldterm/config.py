@@ -83,6 +83,20 @@ class Settings:
     # --- technical analysis (Stage 5). How much each timeframe counts in the overall bias, written like
     # "D1:0.30,H4:0.25,H1:0.20,M15:0.15,M5:0.10". Empty means those defaults. Only the ratio matters.
     mtf_weights: str = ""
+    # --- macro intelligence (Stage 6). "none" means no data provider: every macro value shows as unavailable.
+    # "fred" reads the FRED web API and needs the person's own free key. The key stays in the local settings.
+    macro_provider: str = "none"
+    fred_api_key: Optional[str] = field(default=None, repr=False)
+    # a CSV the person supplies (columns in terminal/docs/macro.md). Nothing is built in and nothing is guessed.
+    calendar_file: Optional[Path] = None
+    macro_refresh_seconds: float = 900.0
+    calendar_max_age_days: float = 7.0
+    # the window around scheduled releases in which trading is restricted
+    news_before_minutes: int = 30
+    news_after_minutes: int = 30
+    news_impacts: Tuple[str, ...] = ("high",)
+    news_categories: Tuple[str, ...] = ()
+    news_horizon_hours: int = 24
 
     def __post_init__(self) -> None:
         if self.default_mode in LIVE_CAPABLE:
@@ -102,6 +116,7 @@ class Settings:
                               "(build it with: npm run build, in terminal/frontend)")
         self._check_market()
         self._check_analysis()
+        self._check_macro()
         for origin in self.allowed_origins:
             if not origin.startswith(("http://", "https://")) or origin.endswith("/"):
                 raise ConfigError("GT_ALLOWED_ORIGINS entries must look like http://host:port, got %r" % origin)
@@ -138,6 +153,36 @@ class Settings:
         if self.mtf_weights.strip():
             self.mtf_weight_map()
 
+    def _check_macro(self) -> None:
+        # imported here for the same reason as in _check_analysis
+        from .macro.providers.fred import KEY_RE
+        from .macro.types import EVENT_CATEGORIES
+        if self.macro_provider not in ("none", "fred"):
+            raise ConfigError("GT_MACRO_PROVIDER must be none or fred")
+        if self.macro_provider == "fred":
+            if not self.fred_api_key:
+                raise ConfigError("GT_MACRO_PROVIDER=fred needs GT_FRED_API_KEY (a free key, made on the FRED website)")
+            if not KEY_RE.match(self.fred_api_key):
+                raise ConfigError("GT_FRED_API_KEY must be 32 lowercase letters and digits")
+        elif self.fred_api_key:
+            raise ConfigError("GT_FRED_API_KEY is set but GT_MACRO_PROVIDER is not fred")
+        if not 60 <= self.macro_refresh_seconds <= 3600:
+            raise ConfigError("GT_MACRO_REFRESH_SECONDS must be between 60 and 3600")
+        if not 1 <= self.calendar_max_age_days <= 60:
+            raise ConfigError("GT_CALENDAR_MAX_AGE_DAYS must be between 1 and 60")
+        if not 0 <= self.news_before_minutes <= 720:
+            raise ConfigError("GT_NEWS_BEFORE_MINUTES must be between 0 and 720")
+        if not 0 <= self.news_after_minutes <= 720:
+            raise ConfigError("GT_NEWS_AFTER_MINUTES must be between 0 and 720")
+        if not self.news_impacts or len(set(self.news_impacts)) != len(self.news_impacts) \
+                or any(i not in ("high", "medium", "low") for i in self.news_impacts):
+            raise ConfigError("GT_NEWS_IMPACTS must be a list without repeats from: high, medium, low")
+        if len(set(self.news_categories)) != len(self.news_categories) \
+                or any(c not in EVENT_CATEGORIES for c in self.news_categories):
+            raise ConfigError("GT_NEWS_CATEGORIES must be a list without repeats from: %s" % ", ".join(EVENT_CATEGORIES))
+        if not 1 <= self.news_horizon_hours <= 168:
+            raise ConfigError("GT_NEWS_HORIZON_HOURS must be between 1 and 168")
+
     def mtf_weight_map(self) -> Dict[str, float]:
         """The timeframe weights to use: the configured ones, or the built-in defaults."""
         # imported here so that loading the settings does not load the analysis package until it is needed
@@ -163,6 +208,9 @@ class Settings:
         origins = tuple(o.strip() for o in raw_origins.split(",") if o.strip()) if raw_origins else d.allowed_origins
         raw_legacy = (env.get("GT_LEGACY_ROOT") or "").strip()
         raw_frontend = (env.get("GT_FRONTEND_DIR") or "").strip()
+        raw_calendar = (env.get("GT_CALENDAR_FILE") or "").strip()
+        raw_impacts = (env.get("GT_NEWS_IMPACTS") or "").strip().lower()
+        raw_categories = (env.get("GT_NEWS_CATEGORIES") or "").strip().lower()
         raw_tfs = (env.get("GT_CANDLE_TIMEFRAMES") or "").strip()
         timeframes = tuple(t.strip().upper() for t in raw_tfs.split(",") if t.strip()) if raw_tfs else d.candle_timeframes
         return cls(
@@ -189,4 +237,14 @@ class Settings:
             candle_timeframes=timeframes,
             candle_backfill=_number(env, "GT_CANDLE_BACKFILL", d.candle_backfill, int),
             mtf_weights=(env.get("GT_MTF_WEIGHTS") or "").strip(),
+            macro_provider=(env.get("GT_MACRO_PROVIDER") or d.macro_provider).strip().lower(),
+            fred_api_key=(env.get("GT_FRED_API_KEY") or "").strip() or None,
+            calendar_file=Path(raw_calendar).expanduser().resolve() if raw_calendar else None,
+            macro_refresh_seconds=_number(env, "GT_MACRO_REFRESH_SECONDS", d.macro_refresh_seconds, float),
+            calendar_max_age_days=_number(env, "GT_CALENDAR_MAX_AGE_DAYS", d.calendar_max_age_days, float),
+            news_before_minutes=_number(env, "GT_NEWS_BEFORE_MINUTES", d.news_before_minutes, int),
+            news_after_minutes=_number(env, "GT_NEWS_AFTER_MINUTES", d.news_after_minutes, int),
+            news_impacts=tuple(i.strip() for i in raw_impacts.split(",") if i.strip()) if raw_impacts else d.news_impacts,
+            news_categories=tuple(c.strip() for c in raw_categories.split(",") if c.strip()),
+            news_horizon_hours=_number(env, "GT_NEWS_HORIZON_HOURS", d.news_horizon_hours, int),
         )

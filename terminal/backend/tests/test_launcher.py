@@ -257,6 +257,94 @@ def test_status_never_shows_a_secret_and_key_and_token_show_them_only_on_request
     assert gold.main(["key"]) == 0 and KEY in capsys.readouterr().out
 
 
+FRED = "abcdef0123456789abcdef0123456789"  # 32 lowercase letters and digits, made up for the tests
+
+
+def test_a_fred_key_is_32_lowercase_letters_and_digits_and_a_wrong_one_is_never_echoed(gold):
+    assert gold.valid_fred_key("  " + FRED + "\n") == FRED
+    for bad in ["", "short", FRED.upper(), FRED + "a", FRED[:-1], FRED[:-1] + "-", FRED[:10] + " " + FRED[11:]]:
+        with pytest.raises(ValueError) as caught:
+            gold.valid_fred_key(bad)
+        assert bad.strip() == "" or bad.strip() not in str(caught.value)
+
+
+def test_macro_fred_asks_for_the_key_hidden_and_keeps_it_only_in_the_private_settings(gold, monkeypatch, capsys):
+    asked = []
+    monkeypatch.setattr(gold, "ask", lambda prompt, default=None, secret=False: asked.append(secret) or FRED)
+    assert gold.main(["macro", "--fred"]) == 0
+    out = capsys.readouterr()
+    assert asked == [True]
+    assert FRED not in out.out and FRED not in out.err
+    file = gold.HOME / "terminal.settings"
+    assert gold.read_settings(file)["GT_FRED_API_KEY"] == FRED and gold.read_settings(file)["GT_MACRO_PROVIDER"] == "fred"
+    assert "Macro data from FRED:   on" in out.out and "FRED key saved:         yes" in out.out
+    if os.name != "nt":
+        assert stat.S_IMODE(file.stat().st_mode) == 0o600
+
+
+def test_a_wrong_fred_key_stops_the_command_and_saves_nothing(gold, monkeypatch, capsys):
+    monkeypatch.setattr(gold, "ask", lambda prompt, default=None, secret=False: "not-a-key-" + "x" * 30)
+    with pytest.raises(SystemExit):
+        gold.main(["macro", "--fred"])
+    out = capsys.readouterr()
+    assert "not-a-key" not in out.out + out.err
+    assert not (gold.HOME / "terminal.settings").exists()
+
+
+def test_the_calendar_file_must_exist_and_is_saved_as_a_full_path(gold, tmp_path, monkeypatch, capsys):
+    with pytest.raises(SystemExit):
+        gold.main(["macro", "--calendar-file", str(tmp_path / "missing.csv")])
+    assert not (gold.HOME / "terminal.settings").exists()
+    calendar = tmp_path / "cal.csv"
+    calendar.write_text("release_time_utc,name,impact\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)  # a short name is turned into a full path, so the backend finds it from anywhere
+    assert gold.main(["macro", "--calendar-file", "cal.csv"]) == 0
+    assert gold.read_settings(gold.HOME / "terminal.settings")["GT_CALENDAR_FILE"] == str(calendar.resolve())
+    assert "Economic calendar file: %s" % calendar.resolve() in capsys.readouterr().out
+
+
+def test_macro_can_be_turned_off_again_and_forgets_the_key(gold, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(gold, "ask", lambda prompt, default=None, secret=False: FRED)
+    calendar = tmp_path / "cal.csv"
+    calendar.write_text("release_time_utc,name,impact\n", encoding="utf-8")
+    gold.main(["macro", "--fred", "--calendar-file", str(calendar)])
+    gold.main(["macro", "--no-fred"])
+    saved = gold.read_settings(gold.HOME / "terminal.settings")
+    assert "GT_FRED_API_KEY" not in saved and "GT_MACRO_PROVIDER" not in saved and "GT_CALENDAR_FILE" in saved
+    gold.main(["macro", "--no-calendar"])
+    assert "GT_CALENDAR_FILE" not in gold.read_settings(gold.HOME / "terminal.settings")
+    out = capsys.readouterr().out
+    assert FRED not in out and "FRED key saved:         no" in out
+
+
+def test_with_no_option_macro_only_reports_and_changes_nothing(gold, capsys):
+    assert gold.main(["macro"]) == 0
+    out = capsys.readouterr().out
+    assert "Macro data from FRED:   off" in out and "(not set)" in out
+    assert not (gold.HOME / "terminal.settings").exists()
+
+
+def test_the_macro_choices_survive_the_next_terminal_run_and_reach_the_backend_without_a_command_line_secret(gold, monkeypatch, tmp_path):
+    monkeypatch.setattr(gold, "ask", lambda prompt, default=None, secret=False: FRED)
+    gold.main(["macro", "--fred"])
+    values = gold.terminal_settings(terminal_args(no_bridge=True))
+    assert values["GT_FRED_API_KEY"] == FRED and values["GT_MACRO_PROVIDER"] == "fred"
+    again = gold.terminal_settings(terminal_args(no_bridge=True))
+    assert again["GT_FRED_API_KEY"] == FRED and again["GT_ADMIN_TOKEN"] == values["GT_ADMIN_TOKEN"]
+    env = gold.backend_environment(again, None, 8000)
+    assert env["GT_FRED_API_KEY"] == FRED and env["GT_MACRO_PROVIDER"] == "fred"
+    assert not any(FRED in part for part in gold.backend_command(Path(sys.executable), 8000))
+
+
+def test_status_says_whether_fred_is_on_and_never_shows_the_key(gold, monkeypatch, capsys):
+    monkeypatch.setattr(gold, "ask", lambda prompt, default=None, secret=False: FRED)
+    gold.main(["macro", "--fred"])
+    capsys.readouterr()
+    assert gold.main(["status"]) == 0
+    out = capsys.readouterr().out
+    assert FRED not in out and "Macro data from FRED:   on (key saved: yes)" in out
+
+
 def test_key_and_token_say_so_when_there_are_none(gold, capsys):
     assert gold.main(["key"]) == 1 and gold.main(["token"]) == 1
     out = capsys.readouterr().out

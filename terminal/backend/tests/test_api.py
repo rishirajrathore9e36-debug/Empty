@@ -28,7 +28,7 @@ def test_health_reports_what_is_not_connected(client):
     assert h["status"] == "ok" and h["database"]["status"] == "ok"
     assert h["broker"]["status"] == "not_configured"
     assert h["market_data"]["status"] == "not_configured"
-    assert h["macro"]["status"] == "unavailable" and h["agent"]["status"] == "not_configured"
+    assert h["macro"]["status"] == "not_configured" and h["agent"]["status"] == "not_configured"
     assert h["trading_ready"]["ready"] is False
     assert any(b.startswith("broker") for b in h["trading_ready"]["blockers"])
     assert any(b.startswith("market_data") for b in h["trading_ready"]["blockers"])

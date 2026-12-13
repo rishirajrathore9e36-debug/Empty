@@ -63,7 +63,7 @@ each change is listed.
 | `exit.compute` | cents become the symbol's tick size; shorts; minimum stop distance from the live spread instead of a flat 0.05 %; Wilder ATR | `risk/levels` | 9 |
 | `timemachine` | arbitrary slot count instead of 78; M5 and M15 sessions; spread, slippage and commission inside the replay; longs and shorts; history replay for every strategy; equity and risk metrics | `backtest/` | 11 |
 | `alerts` | FX/CFD clock instead of NYSE; MT5 ticks for quotes; crossings detected from tick or M1 high/low since the last check; spread, news and connection alerts | `notifications/alerts` | 6 and 10 |
-| `news` | gold vocabulary (Fed, CPI, payrolls, yields, dollar, geopolitics, central-bank buying) and feeds; keep dedupe, state and retention | `macro/news` | 6 |
+| `news` | gold vocabulary (Fed, CPI, payrolls, yields, dollar, geopolitics, central-bank buying) and feeds; keep dedupe, state and retention | `macro/news`. **Not built in Stage 6:** no news provider is configured, so geopolitics and gold news appear on the Macro page as "not provided" | 6 |
 | `check` | see section 5 | `risk/` | 9 |
 | `size` | see section 5 | `risk/sizing` | 9 |
 
@@ -77,10 +77,10 @@ each change is listed.
 | Legacy adapter | pinned, path-based loading and oracles | **2 (done)** |
 | MT5 bridge | Windows-side service owning the only MT5 session; signed requests; its own hard limits | 3 |
 | Market-data service | freshness validation, server-time normalisation, candles, spread, staleness states | 3 |
-| Frontend | fourteen pages, live chart, activity stream, settings; Stage 5 adds the Analysis page and chart marks | 4, 5 |
+| Frontend | fourteen pages, live chart, activity stream, settings; Stage 5 adds the Analysis page and chart marks; Stage 6 adds the Macro page | 4, 5, 6 |
 | Indicator and structure engine | all indicators and Smart Money Concepts, documented formulas, tests | 5 |
 | Multi-timeframe module | weighted, configurable, conflict reporting | 5 |
-| Macro engine | provider interface, calendar, yields, dollar, volatility, event restrictions | 6 |
+| Macro engine | provider interface, calendar, yields, dollar, volatility, event restrictions | 6 (built) |
 | Claude agent | tool layer, 14-step controlled workflow, structured proposals, journal of tool calls | 7 |
 | Strategy engine | ten independent strategies and comparison | 8 |
 | Risk engine | independent, all required limits, profiles, audit | 9 |

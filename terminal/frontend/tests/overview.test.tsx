@@ -30,7 +30,7 @@ describe("Overview with a working backend", () => {
     const readiness = tile("Trading readiness");
     await readiness.findByText("Not ready");
     expect(readiness.getByText("execution: not built yet (Stage 10)")).toBeTruthy();
-    expect(readiness.getByText("Macro data: unavailable. Agent: not configured.")).toBeTruthy();
+    expect(readiness.getByText("Macro data: not configured. Agent: not configured.")).toBeTruthy();
   });
 
   it("shows the live price with its age", async () => {

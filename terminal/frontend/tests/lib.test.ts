@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Bar } from "../src/api/types";
 import { BAR_COLORS, planUpdate, toChartBar, type ChartBar } from "../src/lib/bars";
 import { filterEvents, mergeEvents } from "../src/lib/events";
-import { fmtAge, fmtBarsAgo, fmtDaysBefore, fmtMoney, fmtOffset, fmtPrice, fmtScore, fmtShare } from "../src/lib/format";
+import { fmtAge, fmtBarsAgo, fmtDaysBefore, fmtChange, fmtIsoUtc, fmtMoney, fmtNumber, fmtOffset, fmtPrice, fmtScore, fmtShare } from "../src/lib/format";
 import { parseEvent } from "../src/api/types";
 import { event } from "./fixtures";
 
@@ -119,5 +119,33 @@ describe("events", () => {
     expect(f("", "debug", "BACKEND")).toEqual([1]);
     expect(f("", "debug", "marketdata")).toEqual([3]);
     expect(f("agent.", "debug")).toEqual([]);
+  });
+});
+
+
+describe("macro number and time formats", () => {
+  it("shows a number as received, with thousands separated and no padding or rounding below four decimals", () => {
+    expect(fmtNumber(159250)).toBe("159,250");
+    expect(fmtNumber(1.8)).toBe("1.8");
+    expect(fmtNumber(4.2)).toBe("4.2");
+    expect(fmtNumber(0.0001)).toBe("0.0001");
+    expect(fmtNumber(-0.15)).toBe("-0.15");
+    expect(fmtNumber(23310)).toBe("23,310");
+  });
+
+  it("shows a change with its sign, and zero without one", () => {
+    expect(fmtChange(0.15)).toBe("+0.15");
+    expect(fmtChange(-0.2)).toBe("-0.2");
+    expect(fmtChange(150)).toBe("+150");
+    expect(fmtChange(0)).toBe("0");
+    expect(fmtChange(-0)).toBe("0");
+    expect(fmtChange(-0.00001)).toBe("0");
+    expect(fmtChange(0.00001)).toBe("0");
+  });
+
+  it("shows a backend moment in UTC to the minute, and returns text it cannot read unchanged", () => {
+    expect(fmtIsoUtc("2026-12-10T13:30:00Z")).toBe("2026-12-10 13:30 UTC");
+    expect(fmtIsoUtc("2026-12-10T19:00:00+05:30")).toBe("2026-12-10 13:30 UTC");
+    expect(fmtIsoUtc("not a time")).toBe("not a time");
   });
 });

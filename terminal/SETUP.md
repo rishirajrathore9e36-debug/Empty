@@ -73,6 +73,23 @@ Both remember their answers. Ctrl+C in a window stops that part. Keep both compu
 same Wi-Fi while you use it (the launcher asks Windows and macOS not to sleep while it runs; a closed
 laptop lid still sleeps).
 
+## Macro data (optional, from Stage 6)
+
+The Macro page reads yields, the dollar, Fed policy and VIX from FRED, and economic releases from a calendar
+file you supply. Both are optional; without them the page says "Unavailable" and why. On the Mac:
+
+```
+python3 gold.py macro --fred                  # asks for your own free FRED key; typed hidden
+python3 gold.py macro --calendar-file PATH    # a CSV economic calendar (format: docs/macro.md)
+python3 gold.py macro                         # shows what is set, never the key
+```
+
+Make the FRED key for free at fred.stlouisfed.org (My Account, API Keys). It is for you only, and FRED's
+terms need each person to use their own: do not share it, and never paste it into a chat or a message. It is
+kept only in the `.gold` folder. Restart `python3 gold.py terminal` afterwards. `--no-fred` and
+`--no-calendar` switch them off again. The full guide, including the calendar format and how to check the first
+real run, is `docs/macro.md`.
+
 ## When something is off
 
 | What you see | What it means |
@@ -82,15 +99,16 @@ laptop lid still sleeps).
 | Dashboard says market data is unavailable | The Mac cannot reach the bridge. Check that the Windows window is still open, both are on the same Wi-Fi, and the firewall line was run. |
 | It worked yesterday, not today | The Mac's address changed (routers hand out new ones). Run `python3 gold.py address` on the Mac, then `python gold.py bridge --allow-ip NEW_ADDRESS` on Windows. If the laptop's address changed, run `python3 gold.py terminal --bridge-url http://NEW:8765`. |
 | "Python 3.11 or newer is needed" (Mac) | Install Python 3.12 as above. |
+| Macro page says "Unavailable" | No FRED key yet (`python3 gold.py macro --fred`), or FRED did not answer: the page shows the reason for each series. The news restriction says "unknown" until you supply a calendar file. |
 | Dashboard not built | Use the copy of the project that contains `terminal/frontend/dist`, or install Node.js 20.19 or newer and run `python3 gold.py terminal --build`. |
 
-`python3 gold.py status` shows what is set up and never shows a secret. `python3 gold.py token` shows the
+`python3 gold.py status` shows what is set up (including whether FRED is on and a calendar file is set) and never shows a secret. `python3 gold.py token` shows the
 admin token, which you type into the dashboard's Settings page to release the kill switch or run a manual
 sync. To start over, close everything and delete the `.gold` folder inside `terminal`.
 
 ## What it keeps and where
 
-The `.gold` folder inside `terminal` holds the bridge key, the admin token, the saved addresses, the
+The `.gold` folder inside `terminal` holds the bridge key, the admin token, the FRED key (if you add one), the saved addresses, the
 backend's database and the private Python environment. It is excluded from git and its files are readable
 only by you. The key and the token are never printed, never put in a command line, and never sent
 anywhere except between your two computers. Do not paste either into a chat or a message. The launcher

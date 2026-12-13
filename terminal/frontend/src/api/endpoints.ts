@@ -1,4 +1,5 @@
 import { parseAnalysis, parseMtf, parseOverlay } from "./analysisTypes";
+import { parseBiasReply, parseCalendarReply, parseRestrictionReply, parseSeriesReply } from "./macroTypes";
 import { request } from "./http";
 import {
   parseAccount,
@@ -33,6 +34,11 @@ export const api = {
   overlay: (timeframe: Timeframe, limit: number, signal?: AbortSignal) =>
     request("GET", `/api/analysis/${timeframe}/overlay?limit=${limit}`, parseOverlay, { signal }),
   multiTimeframe: (limit: number, signal?: AbortSignal) => request("GET", `/api/analysis/mtf?limit=${limit}`, parseMtf, { signal }),
+  // Macro intelligence (Stage 6). Read-only. The backend decides when to ask its data provider.
+  macroSeries: (signal?: AbortSignal) => request("GET", "/api/macro/series", parseSeriesReply, { signal }),
+  macroCalendar: (signal?: AbortSignal) => request("GET", "/api/macro/calendar", parseCalendarReply, { signal }),
+  macroBias: (signal?: AbortSignal) => request("GET", "/api/macro/bias", parseBiasReply, { signal }),
+  macroRestriction: (signal?: AbortSignal) => request("GET", "/api/macro/restriction", parseRestrictionReply, { signal }),
   account: (token: string, signal?: AbortSignal) => request("GET", "/api/market/account", parseAccount, { token, signal }),
   syncCandles: (token: string, timeframe: Timeframe, count: number) => {
     const body: SyncBody = { timeframe, count };

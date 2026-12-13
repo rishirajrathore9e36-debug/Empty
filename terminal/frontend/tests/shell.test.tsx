@@ -31,7 +31,7 @@ describe("Navigation", () => {
       "Settings",
     ]);
     const stages = Object.fromEntries(links.map((l) => [l.querySelector("span")?.textContent, l.textContent?.match(/Stage (\d+)/)?.[1] ?? null]));
-    expect(stages).toMatchObject({ Overview: null, "Live market": null, Analysis: null, "System logs": null, Settings: null, "AI agent": "7", Macro: "6", Risk: "9" });
+    expect(stages).toMatchObject({ Overview: null, "Live market": null, Analysis: null, "System logs": null, Settings: null, "AI agent": "7", Macro: null, Risk: "9" });
   });
 
   it("marks the current page, and follows the address", async () => {
@@ -92,6 +92,10 @@ describe("Everything the dashboard asks the backend for", () => {
       "/api/analysis/mtf",
       "/api/events",
       "/api/health",
+      "/api/macro/bias",
+      "/api/macro/calendar",
+      "/api/macro/restriction",
+      "/api/macro/series",
       "/api/market/account",
       "/api/market/candles",
       "/api/market/status",

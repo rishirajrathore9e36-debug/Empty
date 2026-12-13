@@ -4,16 +4,16 @@ Twelve stages, in the order requested. A stage is **done** only when its backend
 against real inputs, its unit and integration tests pass, the documentation is updated and
 the result is reported. A stage that exists only as a user interface is not done.
 
-Status as of 2026-12-12:
+Status as of 2026-12-13:
 
 | stage | scope | status |
 | --- | --- | --- |
 | 1 | Repository audit and architecture | **done** (documents 01 to 05) |
 | 2 | Backend foundation and database | **done** (see `terminal/README.md` for what is verified) |
 | 3 | MT5 bridge and real market data | **built and tested; partly proven on your real demo account** (connection, fresh ticks and the broker clock seen working; candles from the real terminal and a real disconnect not yet seen) |
-| 4 | Real-time dashboard | **built and tested; not yet opened by you on your real setup** (five live pages with the Stage 5 Analysis page, nine honest placeholders; a one-command launcher for the Windows laptop and the Mac is in `terminal/SETUP.md`) |
+| 4 | Real-time dashboard | **built and tested; not yet opened by you on your real setup** (six live pages with the Stage 5 Analysis page and the Stage 6 Macro page, eight honest placeholders; a one-command launcher for the Windows laptop and the Mac is in `terminal/SETUP.md`) |
 | 5 | Technical analysis and market structure | **built and tested; not yet run on real candles from your terminal** (formulas written down and checked by hand; drawn on the dashboard's chart and shown on its Analysis page, both checked only against the test double and synthetic candles) |
-| 6 | Macro intelligence | not started |
+| 6 | Macro intelligence | **built and tested; the FRED adapter has never run against the real service, and no real calendar file has been read** (rates, dollar, Fed policy and VIX from FRED with your own free key; a calendar CSV you supply; a rule-based bias; a news restriction that says `unknown` rather than `clear` when it cannot tell; shown on the Macro page. Details: `docs/macro.md`) |
 | 7 | Claude agent integration | not started |
 | 8 | Strategy engine | not started |
 | 9 | Independent risk management | not started |
@@ -61,13 +61,13 @@ exit criteria.
 
 ### Stage 4. Real-time dashboard (built; not yet opened by you on your real setup)
 Built in `terminal/frontend` (Vite, React 19, TypeScript 5.9, Tailwind 4, Lightweight Charts 5):
-fourteen pages in the navigation. **Five are wired to real endpoints:** Overview; Live market
+fourteen pages in the navigation. **Five were wired to real endpoints in Stages 4 and 5 (Stage 6 adds a sixth, Macro):** Overview; Live market
 (candlestick chart, price, broker clock, symbol, history fetch; since Stage 5 also six kinds of analysis
 mark you tick); Analysis (Stage 5: bias per timeframe, indicators, structure); System logs (filters, pause,
 expand, live from the WebSocket); Settings (admin token, mode, kill switch release, connections).
 **The other nine** (AI agent, Signals, Open positions, Macro, Strategy lab, Backtesting, Risk,
-Journal, Analytics) say "Not available", name the stage that builds them, ask the backend for
-nothing and show no sample data.
+Journal, Analytics) said "Not available", named the stage that builds them, asked the backend for
+nothing and showed no sample data. Stage 6 made Macro live, so eight remain placeholders.
 The WebSocket client reconnects with `since=<last sequence number>`, so a gap is repaired from the
 stored log; it ignores repeats, treats a silent link as dead and handles a reset of the stream's
 position. Request bodies are typed from the backend's OpenAPI document (`npm run gen:api`;
@@ -136,13 +136,25 @@ screen.
 The structure rules are mechanical conventions, written down so they can be checked. They report
 what prices did. They do not say why and they do not predict.
 
-### Stage 6. Macro intelligence
-Provider interface with typed observations (value, period, published time, fetched time, source,
-URL) and an explicit `UNAVAILABLE` state; calendar with actual, forecast, previous, release time
-and impact; yields, real yields, dollar index and volatility; rule-based bias with the data points
-behind each factor; configurable high-impact event restrictions.
-Needs from you: which data providers and API keys (decision list below).
-Exit criteria: with a provider disabled the page says unavailable and no value is generated.
+### Stage 6. Macro intelligence (built; not yet run against the real FRED)
+Built: `goldterm.macro` (standard library only) with typed observations, an explicit `unavailable` state
+and a reason for every gap; a FRED adapter for twelve series (2-year, 10-year and real 10-year yields,
+the broad dollar index, VIX, the Fed's target rate, CPI, core CPI, PPI, payrolls, unemployment, GDP); a
+calendar reader for a CSV you supply (release time with a zone, impact, actual, forecast, previous; a bad
+row is rejected with its line number, never repaired); a rule-based bias with one vote per family (rates,
+dollar, policy, data surprises) that lists the data behind every vote and says `insufficient_data` when
+fewer than two families can vote; a news restriction that is `restricted`, `clear` or `unknown` and fails
+closed; four read-only endpoints; settings; events on real changes; and the dashboard's Macro page.
+**FRED's terms shaped it:** no FRED content is stored (one in-memory snapshot per refresh interval, then
+"unavailable" if a fetch fails), the FRED notice is shown, each user has their own key, and the agent
+package may not import the macro package (FRED forbids using its API for AI or machine learning
+systems). Details and the decision this leaves for Stage 7: `docs/macro.md`.
+Not provided, and shown as such: the ICE DXY (FRED does not carry it), geopolitics, gold news and
+central-bank demand: no provider for them is configured and nothing is written in their place.
+Exit criteria: with a provider disabled the page says unavailable and no value is generated. Met in
+tests and in the real-browser run (63 checks). **Not met yet:** a real FRED reply, and a real calendar.
+Needs from you: your own free FRED key and a calendar file (`docs/macro.md`, "Checking that it works on
+your setup").
 
 ### Stage 7. Claude agent integration
 Tool layer (read-only and propose-only tools); the 14-step workflow as a state machine in code;
@@ -193,7 +205,9 @@ Exit criteria: a written drill checklist signed off by you.
 | ~~Run the bridge on the laptop and the backend on the Mac and send back the `--check` output and `/api/market/status`~~ | Stage 3 proof | **done** on 2026-12-03: connected, fresh ticks, broker clock measured |
 | **Open the dashboard on the Mac** (the quickest way is `terminal/SETUP.md`: one launcher on each laptop) with the bridge running, look at Overview, Live market (tick the six boxes under "Analysis on the chart"), Analysis, System logs and Settings, press the kill switch once and release it in Settings, and tell me what is wrong, confusing or missing | Stage 4 proof | the only way to see the dashboard on your real data, your time zone and your screen |
 | **Compare the analysis with your own chart** once the backend has stored real candles: open the dashboard's Analysis page (or `http://127.0.0.1:8000/api/analysis/H1` and `/api/analysis/mtf`), and tell me where a number, a level or a mark on the chart disagrees with what you see (RSI, EMA, a swing, the M15 sweep) | Stage 5 proof | the formulas are tested against hand-worked values, not against your terminal. Only you can say whether the definitions match how you read the chart |
-| Macro data providers and API keys | Stage 6 | no provider is chosen yet; none will be invented |
+| ~~Macro data providers and API keys~~ | Stage 6 | **decided and built**: FRED with **your own** free key (FRED's terms), and a calendar CSV you supply. No news provider yet |
+| **Run the macro data on your setup:** make a free FRED key, run `python3 gold.py macro --fred` (typed hidden) and `python3 gold.py macro --calendar-file PATH`, restart the terminal, open the Macro page and tell me what each series says. Never send me the key | Stage 6 proof | the FRED adapter was tested only against replies written by hand from FRED's documentation |
+| **Decide how macro results may reach the Claude agent**, given FRED's ban on use "in connection with developing or training AI or machine learning systems" | Stage 7 | the agent cannot import the macro package until you decide. Options will be put to you then |
 | Anthropic API key and model | Stage 7 | the agent calls the Claude API |
 | Your risk profile numbers (risk per trade, daily and weekly loss, drawdown, open positions) | Stage 9 | defaults will be conservative placeholders marked as such |
 | Whether PostgreSQL in Docker is acceptable on your Mac | Stage 2 follow-up | SQLite is used until then |

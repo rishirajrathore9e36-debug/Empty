@@ -1,9 +1,30 @@
 import type { ReactNode } from "react";
+import type { Bias } from "../api/analysisTypes";
 import type { ApiError } from "../api/http";
 import type { Tone } from "../lib/status";
 
 const glyph: Record<Tone, string> = { ok: "●", warn: "◐", bad: "✖", idle: "○" };
 const color: Record<Tone, string> = { ok: "text-up", warn: "text-warn", bad: "text-down", idle: "text-mute" };
+
+export const BIAS_LOOK: Record<Bias, { glyph: string; color: string; word: string }> = {
+  bullish: { glyph: "▲", color: "text-up", word: "bullish" },
+  bearish: { glyph: "▼", color: "text-down", word: "bearish" },
+  neutral: { glyph: "●", color: "text-mute", word: "neutral" },
+  insufficient_data: { glyph: "○", color: "text-mute", word: "not enough data" },
+};
+
+/** A bias with a glyph and a word, so it never depends on colour alone. */
+export function BiasLabel({ bias }: { bias: Bias }) {
+  const look = BIAS_LOOK[bias];
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+      <span aria-hidden="true" className={look.color}>
+        {look.glyph}
+      </span>
+      <span>{look.word}</span>
+    </span>
+  );
+}
 
 /** A state with a glyph and a word, so it never depends on colour alone. */
 export function Pill({ tone, children, title }: { tone: Tone; children: ReactNode; title?: string }) {

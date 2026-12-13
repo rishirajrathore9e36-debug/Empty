@@ -419,6 +419,134 @@
         "summary": "Health"
       }
     },
+    "/api/macro/bias": {
+      "get": {
+        "operationId": "bias_api_macro_bias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Bias Api Macro Bias Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Bias",
+        "tags": [
+          "macro"
+        ]
+      }
+    },
+    "/api/macro/calendar": {
+      "get": {
+        "operationId": "calendar_api_macro_calendar_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days_back",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 60,
+              "minimum": 0,
+              "title": "Days Back",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days_ahead",
+            "required": false,
+            "schema": {
+              "default": 14,
+              "maximum": 60,
+              "minimum": 0,
+              "title": "Days Ahead",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Calendar Api Macro Calendar Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Calendar",
+        "tags": [
+          "macro"
+        ]
+      }
+    },
+    "/api/macro/restriction": {
+      "get": {
+        "operationId": "restriction_api_macro_restriction_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Restriction Api Macro Restriction Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Restriction",
+        "tags": [
+          "macro"
+        ]
+      }
+    },
+    "/api/macro/series": {
+      "get": {
+        "operationId": "series_api_macro_series_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Series Api Macro Series Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Series",
+        "tags": [
+          "macro"
+        ]
+      }
+    },
     "/api/market/account": {
       "get": {
         "operationId": "account_api_market_account_get",

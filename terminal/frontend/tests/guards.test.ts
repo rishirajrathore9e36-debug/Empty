@@ -73,6 +73,27 @@ describe("the dashboard source", () => {
     expect(page).not.toMatch(/useAdminToken|X-Admin-Token/);
   });
 
+  it("reads the macro data with plain GET requests that carry no admin token", () => {
+    const endpoints = files.find((f) => f.file.endsWith("endpoints.ts"))?.text ?? "";
+    const lines = endpoints.split("\n").filter((l) => l.includes("/api/macro"));
+    expect(lines).toHaveLength(4);
+    for (const line of lines) {
+      expect(line).toMatch(/request\("GET", /);
+      expect(line).not.toMatch(/token/i);
+    }
+    for (const name of ["Macro.tsx", "macroTypes.ts"]) {
+      const text = files.find((f) => f.file.endsWith(name))?.text ?? "";
+      expect(text.length, name).toBeGreaterThan(0);
+      expect(text, name).not.toMatch(/useAdminToken|X-Admin-Token/);
+    }
+  });
+
+  it("makes links only to plain https addresses, and never from markup the backend sends", () => {
+    const page = files.find((f) => f.file.endsWith("Macro.tsx"))?.text ?? "";
+    expect(page).toMatch(/safeHref/);
+    expect(page).not.toMatch(/dangerouslySetInnerHTML|innerHTML/);
+  });
+
   it("invents no numbers: nothing in the dashboard draws from a random source", () => {
     for (const { file, text } of files) expect(text, file).not.toMatch(/Math\.random|getRandomValues/);
   });

@@ -1,0 +1,2050 @@
+{
+ "_about": "Replies of the real backend code on SYNTHETIC macro data (hand-written numbers). Not FRED data and not a real calendar. Written by scripts/record_macro_fixtures.py; do not edit by hand.",
+ "none_series": {
+  "provider": {
+   "name": "none",
+   "source": null,
+   "notice": null,
+   "terms_url": null,
+   "refresh_seconds": 900.0
+  },
+  "series": [
+   {
+    "id": "us2y",
+    "label": "US 2-year Treasury yield",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "Short-term yields follow expectations for the Fed's policy rate. Rising yields make non-interest-paying gold less attractive.",
+    "max_age_days": 7,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "us10y",
+    "label": "US 10-year Treasury yield",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "A higher long-term yield raises what an investor gives up by holding gold, which pays no interest.",
+    "max_age_days": 7,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "real10y",
+    "label": "US 10-year real yield (inflation-indexed Treasury)",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "The yield after inflation. It is the most-watched rate for gold: a falling real yield has tended to support gold, a rising one to weigh on it.",
+    "max_age_days": 7,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "dollar_broad",
+    "label": "Broad US dollar index (Federal Reserve, nominal)",
+    "unit": "index",
+    "frequency": "daily",
+    "role": "dollar",
+    "note": "This is the Federal Reserve's trade-weighted index. It is not the ICE DXY, which FRED does not carry.",
+    "relevance": "Gold is priced in dollars, so a stronger dollar tends to weigh on it and a weaker dollar to support it.",
+    "max_age_days": 10,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "vix",
+    "label": "VIX (CBOE volatility index)",
+    "unit": "index",
+    "frequency": "daily",
+    "role": "risk",
+    "note": "Shown for context. It never moves the bias.",
+    "relevance": "A measure of expected stock-market swings. Shown for context: it does not change the bias.",
+    "max_age_days": 7,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "fed_target_upper",
+    "label": "Federal funds target rate, upper limit",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "policy",
+    "note": null,
+    "relevance": "The Fed's policy rate sets the cost of money. Cuts have tended to support gold and hikes to weigh on it.",
+    "max_age_days": 10,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "cpi",
+    "label": "CPI, all items",
+    "unit": "index 1982-84=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Inflation. A hotter reading than expected can push rate expectations up, which tends to weigh on gold in the short term.",
+    "max_age_days": 75,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "core_cpi",
+    "label": "Core CPI (without food and energy)",
+    "unit": "index 1982-84=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Inflation without food and energy, which the Fed watches closely for the trend.",
+    "max_age_days": 75,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "ppi",
+    "label": "PPI, final demand",
+    "unit": "index Nov 2009=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Prices at the producer level, an early look at inflation pressure.",
+    "max_age_days": 75,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "nfp",
+    "label": "Nonfarm payrolls",
+    "unit": "thousands of jobs",
+    "frequency": "monthly",
+    "role": "labour",
+    "note": null,
+    "relevance": "Jobs added. Stronger hiring than expected can raise rate expectations.",
+    "max_age_days": 75,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "unemployment",
+    "label": "Unemployment rate",
+    "unit": "%",
+    "frequency": "monthly",
+    "role": "labour",
+    "note": null,
+    "relevance": "A rising rate points to a weaker labour market and can raise the odds of rate cuts.",
+    "max_age_days": 75,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "gdp",
+    "label": "Real GDP",
+    "unit": "billions of chained 2017 dollars",
+    "frequency": "quarterly",
+    "role": "growth",
+    "note": null,
+    "relevance": "The size of the economy. Faster growth than expected can raise rate expectations.",
+    "max_age_days": 150,
+    "state": "unavailable",
+    "reason": "no macro data provider is configured (set GT_MACRO_PROVIDER)",
+    "source": null,
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   }
+  ],
+  "not_provided": [
+   {
+    "id": "dxy",
+    "title": "DXY (ICE US Dollar Index)",
+    "reason": "FRED does not carry the ICE DXY and no other provider is configured."
+   },
+   {
+    "id": "geopolitics",
+    "title": "Geopolitical developments",
+    "reason": "No news provider is configured. Nothing is written in its place."
+   },
+   {
+    "id": "gold_news",
+    "title": "Gold-related news",
+    "reason": "No news provider is configured. Nothing is written in its place."
+   },
+   {
+    "id": "central_bank_demand",
+    "title": "Central-bank gold demand",
+    "reason": "No data provider for it is configured."
+   }
+  ],
+  "attempted_at": "2026-11-30T12:00:00Z"
+ },
+ "none_calendar": {
+  "calendar": {
+   "state": "unavailable",
+   "reason": "no calendar file is configured (set GT_CALENDAR_FILE)",
+   "source": null,
+   "data_timestamp": null,
+   "covers_until": null,
+   "rejected_total": 0,
+   "rejected": []
+  },
+  "events": [],
+  "window": {
+   "from": "2026-11-23T12:00:00Z",
+   "to": "2026-12-14T12:00:00Z"
+  },
+  "total_events": 0
+ },
+ "none_bias": {
+  "provider": {
+   "name": "none",
+   "source": null,
+   "notice": null,
+   "terms_url": null,
+   "refresh_seconds": 900.0
+  },
+  "bias": "insufficient_data",
+  "score": null,
+  "voting": 0,
+  "caveat": "These are written rules of thumb about how gold has tended to react. They are not a forecast and not advice, and the Risk Engine does not read them.",
+  "families": [
+   {
+    "family": "rates",
+    "label": "Interest rates",
+    "vote": null,
+    "weight": 0.3,
+    "reason": "nothing in this family could be read",
+    "factors": [
+     "real10y_trend",
+     "us10y_trend",
+     "us2y_trend"
+    ]
+   },
+   {
+    "family": "dollar",
+    "label": "US dollar",
+    "vote": null,
+    "weight": 0.25,
+    "reason": "nothing in this family could be read",
+    "factors": [
+     "dollar_broad_trend"
+    ]
+   },
+   {
+    "family": "policy",
+    "label": "Fed policy",
+    "vote": null,
+    "weight": 0.2,
+    "reason": "nothing in this family could be read",
+    "factors": [
+     "fed_target_upper_trend"
+    ]
+   },
+   {
+    "family": "surprises",
+    "label": "Data surprises",
+    "vote": null,
+    "weight": 0.25,
+    "reason": "nothing in this family could be read",
+    "factors": [
+     "surprises_calendar"
+    ]
+   }
+  ],
+  "factors": [
+   {
+    "id": "real10y_trend",
+    "family": "rates",
+    "direction": "unavailable",
+    "title": "US 10-year real yield (inflation-indexed Treasury)",
+    "explanation": "US 10-year real yield (inflation-indexed Treasury) is unavailable: no macro data provider is configured (set GT_MACRO_PROVIDER).",
+    "points": []
+   },
+   {
+    "id": "us10y_trend",
+    "family": "rates",
+    "direction": "unavailable",
+    "title": "US 10-year Treasury yield",
+    "explanation": "US 10-year Treasury yield is unavailable: no macro data provider is configured (set GT_MACRO_PROVIDER).",
+    "points": []
+   },
+   {
+    "id": "us2y_trend",
+    "family": "rates",
+    "direction": "unavailable",
+    "title": "US 2-year Treasury yield",
+    "explanation": "US 2-year Treasury yield is unavailable: no macro data provider is configured (set GT_MACRO_PROVIDER).",
+    "points": []
+   },
+   {
+    "id": "dollar_broad_trend",
+    "family": "dollar",
+    "direction": "unavailable",
+    "title": "Broad US dollar index (Federal Reserve, nominal)",
+    "explanation": "Broad US dollar index (Federal Reserve, nominal) is unavailable: no macro data provider is configured (set GT_MACRO_PROVIDER).",
+    "points": []
+   },
+   {
+    "id": "fed_target_upper_trend",
+    "family": "policy",
+    "direction": "unavailable",
+    "title": "Federal funds target rate, upper limit",
+    "explanation": "Federal funds target rate, upper limit is unavailable: no macro data provider is configured (set GT_MACRO_PROVIDER).",
+    "points": []
+   },
+   {
+    "id": "surprises_calendar",
+    "family": "surprises",
+    "direction": "unavailable",
+    "title": "Data surprises",
+    "explanation": "The calendar is unavailable: no calendar file is configured (set GT_CALENDAR_FILE).",
+    "points": []
+   },
+   {
+    "id": "vix_context",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "VIX (CBOE volatility index)",
+    "explanation": "VIX (CBOE volatility index) is unavailable: no macro data provider is configured (set GT_MACRO_PROVIDER).",
+    "points": []
+   },
+   {
+    "id": "missing_dxy",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "DXY (ICE US Dollar Index)",
+    "explanation": "FRED does not carry the ICE DXY and no other provider is configured.",
+    "points": []
+   },
+   {
+    "id": "missing_geopolitics",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Geopolitical developments",
+    "explanation": "No news provider is configured. Nothing is written in its place.",
+    "points": []
+   },
+   {
+    "id": "missing_gold_news",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Gold-related news",
+    "explanation": "No news provider is configured. Nothing is written in its place.",
+    "points": []
+   },
+   {
+    "id": "missing_central_bank_demand",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Central-bank gold demand",
+    "explanation": "No data provider for it is configured.",
+    "points": []
+   }
+  ],
+  "upcoming_events": {
+   "hours": 72,
+   "impacts": [
+    "high"
+   ],
+   "calendar_state": "unavailable",
+   "events": []
+  },
+  "computed_at": "2026-11-30T12:00:00Z"
+ },
+ "none_restriction": {
+  "state": "unknown",
+  "reason": "The calendar is unavailable: no calendar file is configured (set GT_CALENDAR_FILE), so scheduled releases cannot be checked.",
+  "checked_at": "2026-11-30T12:00:00Z",
+  "window": {
+   "before_minutes": 30,
+   "after_minutes": 30,
+   "impacts": [
+    "high"
+   ]
+  },
+  "active": [],
+  "restricted_until": null,
+  "next_event": null,
+  "covers_until": null
+ },
+ "working_series": {
+  "provider": {
+   "name": "fred",
+   "source": "SYNTHETIC test data (not FRED)",
+   "notice": "This product uses the FRED\u00ae API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.",
+   "terms_url": "https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+   "refresh_seconds": 900.0
+  },
+  "series": [
+   {
+    "id": "us2y",
+    "label": "US 2-year Treasury yield",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "Short-term yields follow expectations for the Fed's policy rate. Rising yields make non-interest-paying gold less attractive.",
+    "max_age_days": 7,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/us2y",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 3.95
+    },
+    "previous": {
+     "period": "2026-10-29",
+     "value": 4.1
+    },
+    "change": -0.15,
+    "history": [
+     {
+      "period": "2026-10-29",
+      "value": 4.1
+     },
+     {
+      "period": "2026-11-29",
+      "value": 3.95
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "us10y",
+    "label": "US 10-year Treasury yield",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "A higher long-term yield raises what an investor gives up by holding gold, which pays no interest.",
+    "max_age_days": 7,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/us10y",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 4.2
+    },
+    "previous": {
+     "period": "2026-10-29",
+     "value": 4.3
+    },
+    "change": -0.1,
+    "history": [
+     {
+      "period": "2026-10-29",
+      "value": 4.3
+     },
+     {
+      "period": "2026-11-29",
+      "value": 4.2
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "real10y",
+    "label": "US 10-year real yield (inflation-indexed Treasury)",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "The yield after inflation. It is the most-watched rate for gold: a falling real yield has tended to support gold, a rising one to weigh on it.",
+    "max_age_days": 7,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/real10y",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 1.8
+    },
+    "previous": {
+     "period": "2026-10-29",
+     "value": 1.95
+    },
+    "change": -0.15,
+    "history": [
+     {
+      "period": "2026-10-29",
+      "value": 1.95
+     },
+     {
+      "period": "2026-11-29",
+      "value": 1.8
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "dollar_broad",
+    "label": "Broad US dollar index (Federal Reserve, nominal)",
+    "unit": "index",
+    "frequency": "daily",
+    "role": "dollar",
+    "note": "This is the Federal Reserve's trade-weighted index. It is not the ICE DXY, which FRED does not carry.",
+    "relevance": "Gold is priced in dollars, so a stronger dollar tends to weigh on it and a weaker dollar to support it.",
+    "max_age_days": 10,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/dollar_broad",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 120.5
+    },
+    "previous": {
+     "period": "2026-10-29",
+     "value": 122.0
+    },
+    "change": -1.5,
+    "history": [
+     {
+      "period": "2026-10-29",
+      "value": 122.0
+     },
+     {
+      "period": "2026-11-29",
+      "value": 120.5
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "vix",
+    "label": "VIX (CBOE volatility index)",
+    "unit": "index",
+    "frequency": "daily",
+    "role": "risk",
+    "note": "Shown for context. It never moves the bias.",
+    "relevance": "A measure of expected stock-market swings. Shown for context: it does not change the bias.",
+    "max_age_days": 7,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/vix",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 18.4
+    },
+    "previous": {
+     "period": "2026-10-29",
+     "value": 16.2
+    },
+    "change": 2.2,
+    "history": [
+     {
+      "period": "2026-10-29",
+      "value": 16.2
+     },
+     {
+      "period": "2026-11-29",
+      "value": 18.4
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "fed_target_upper",
+    "label": "Federal funds target rate, upper limit",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "policy",
+    "note": null,
+    "relevance": "The Fed's policy rate sets the cost of money. Cuts have tended to support gold and hikes to weigh on it.",
+    "max_age_days": 10,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/fed_target_upper",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 4.5
+    },
+    "previous": {
+     "period": "2026-08-26",
+     "value": 4.75
+    },
+    "change": -0.25,
+    "history": [
+     {
+      "period": "2026-08-26",
+      "value": 4.75
+     },
+     {
+      "period": "2026-11-29",
+      "value": 4.5
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "cpi",
+    "label": "CPI, all items",
+    "unit": "index 1982-84=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Inflation. A hotter reading than expected can push rate expectations up, which tends to weigh on gold in the short term.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/cpi",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 319.0
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 318.2
+    },
+    "change": 0.8,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 318.2
+     },
+     {
+      "period": "2026-10-26",
+      "value": 319.0
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "core_cpi",
+    "label": "Core CPI (without food and energy)",
+    "unit": "index 1982-84=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Inflation without food and energy, which the Fed watches closely for the trend.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/core_cpi",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 324.9
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 324.1
+    },
+    "change": 0.8,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 324.1
+     },
+     {
+      "period": "2026-10-26",
+      "value": 324.9
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "ppi",
+    "label": "PPI, final demand",
+    "unit": "index Nov 2009=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Prices at the producer level, an early look at inflation pressure.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/ppi",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 146.3
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 146.0
+    },
+    "change": 0.3,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 146.0
+     },
+     {
+      "period": "2026-10-26",
+      "value": 146.3
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "nfp",
+    "label": "Nonfarm payrolls",
+    "unit": "thousands of jobs",
+    "frequency": "monthly",
+    "role": "labour",
+    "note": null,
+    "relevance": "Jobs added. Stronger hiring than expected can raise rate expectations.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/nfp",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 159250.0
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 159100.0
+    },
+    "change": 150.0,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 159100.0
+     },
+     {
+      "period": "2026-10-26",
+      "value": 159250.0
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "unemployment",
+    "label": "Unemployment rate",
+    "unit": "%",
+    "frequency": "monthly",
+    "role": "labour",
+    "note": null,
+    "relevance": "A rising rate points to a weaker labour market and can raise the odds of rate cuts.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/unemployment",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 4.3
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 4.2
+    },
+    "change": 0.1,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 4.2
+     },
+     {
+      "period": "2026-10-26",
+      "value": 4.3
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "gdp",
+    "label": "Real GDP",
+    "unit": "billions of chained 2017 dollars",
+    "frequency": "quarterly",
+    "role": "growth",
+    "note": null,
+    "relevance": "The size of the economy. Faster growth than expected can raise rate expectations.",
+    "max_age_days": 150,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/gdp",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 23310.0
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 23200.0
+    },
+    "change": 110.0,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 23200.0
+     },
+     {
+      "period": "2026-10-26",
+      "value": 23310.0
+     }
+    ],
+    "skipped_values": 0
+   }
+  ],
+  "not_provided": [
+   {
+    "id": "dxy",
+    "title": "DXY (ICE US Dollar Index)",
+    "reason": "FRED does not carry the ICE DXY and no other provider is configured."
+   },
+   {
+    "id": "geopolitics",
+    "title": "Geopolitical developments",
+    "reason": "No news provider is configured. Nothing is written in its place."
+   },
+   {
+    "id": "gold_news",
+    "title": "Gold-related news",
+    "reason": "No news provider is configured. Nothing is written in its place."
+   },
+   {
+    "id": "central_bank_demand",
+    "title": "Central-bank gold demand",
+    "reason": "No data provider for it is configured."
+   }
+  ],
+  "attempted_at": "2026-11-30T12:00:00Z"
+ },
+ "working_calendar": {
+  "calendar": {
+   "state": "ok",
+   "reason": null,
+   "source": "SYNTHETIC calendar file (not a real calendar)",
+   "data_timestamp": "2026-11-30T12:00:00Z",
+   "covers_until": "2026-12-06T12:00:00Z",
+   "rejected_total": 0,
+   "rejected": []
+  },
+  "events": [
+   {
+    "name": "CPI m/m",
+    "category": "cpi",
+    "release_time": "2026-11-28T12:00:00Z",
+    "impact": "high",
+    "actual": 0.4,
+    "forecast": 0.3,
+    "previous": 0.2,
+    "unit": "% m/m",
+    "country": "US",
+    "released": true,
+    "surprise": "above",
+    "relevance": "Inflation. A hotter reading than expected can push rate expectations up, which tends to weigh on gold in the short term."
+   },
+   {
+    "name": "Unemployment rate",
+    "category": "unemployment",
+    "release_time": "2026-11-29T12:00:00Z",
+    "impact": "high",
+    "actual": 4.2,
+    "forecast": 4.3,
+    "previous": 4.3,
+    "unit": "%",
+    "country": "US",
+    "released": true,
+    "surprise": "below",
+    "relevance": "A rising rate points to a weaker labour market and can raise the odds of rate cuts."
+   },
+   {
+    "name": "Retail sales m/m",
+    "category": "other",
+    "release_time": "2026-11-30T07:00:00Z",
+    "impact": "medium",
+    "actual": null,
+    "forecast": 0.2,
+    "previous": 0.1,
+    "unit": "% m/m",
+    "country": "US",
+    "released": true,
+    "surprise": null,
+    "relevance": "Not one of the releases the bias rules read. It can still move the market."
+   },
+   {
+    "name": "Nonfarm payrolls",
+    "category": "nfp",
+    "release_time": "2026-12-01T18:00:00Z",
+    "impact": "high",
+    "actual": null,
+    "forecast": 180,
+    "previous": 150,
+    "unit": "thousand",
+    "country": "US",
+    "released": false,
+    "surprise": null,
+    "relevance": "Jobs added. Stronger hiring than expected can raise rate expectations."
+   },
+   {
+    "name": "Fed rate decision",
+    "category": "fed_rate",
+    "release_time": "2026-12-05T12:00:00Z",
+    "impact": "high",
+    "actual": null,
+    "forecast": 4.5,
+    "previous": 4.5,
+    "unit": "%",
+    "country": "US",
+    "released": false,
+    "surprise": null,
+    "relevance": "The Fed's rate decision sets the cost of money and is one of the largest movers of gold."
+   },
+   {
+    "name": "Housing starts",
+    "category": "other",
+    "release_time": "2026-12-06T12:00:00Z",
+    "impact": "low",
+    "actual": null,
+    "forecast": 1.3,
+    "previous": 1.2,
+    "unit": "million",
+    "country": "US",
+    "released": false,
+    "surprise": null,
+    "relevance": "Not one of the releases the bias rules read. It can still move the market."
+   }
+  ],
+  "window": {
+   "from": "2026-11-23T12:00:00Z",
+   "to": "2026-12-14T12:00:00Z"
+  },
+  "total_events": 6
+ },
+ "working_bias": {
+  "provider": {
+   "name": "fred",
+   "source": "SYNTHETIC test data (not FRED)",
+   "notice": "This product uses the FRED\u00ae API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.",
+   "terms_url": "https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+   "refresh_seconds": 900.0
+  },
+  "bias": "neutral",
+  "score": 0.2,
+  "voting": 4,
+  "caveat": "These are written rules of thumb about how gold has tended to react. They are not a forecast and not advice, and the Risk Engine does not read them.",
+  "families": [
+   {
+    "family": "rates",
+    "label": "Interest rates",
+    "vote": 0,
+    "weight": 0.3,
+    "reason": "the series disagree, so the family stays neutral",
+    "factors": [
+     "real10y_trend",
+     "us10y_trend",
+     "us2y_trend"
+    ]
+   },
+   {
+    "family": "dollar",
+    "label": "US dollar",
+    "vote": 1,
+    "weight": 0.25,
+    "reason": "every series that could be read points the same way",
+    "factors": [
+     "dollar_broad_trend"
+    ]
+   },
+   {
+    "family": "policy",
+    "label": "Fed policy",
+    "vote": 1,
+    "weight": 0.2,
+    "reason": "every series that could be read points the same way",
+    "factors": [
+     "fed_target_upper_trend"
+    ]
+   },
+   {
+    "family": "surprises",
+    "label": "Data surprises",
+    "vote": -1,
+    "weight": 0.25,
+    "reason": "net of 2 releases: 0 bullish, 2 bearish, 0 neutral",
+    "factors": [
+     "surprise_0",
+     "surprise_1"
+    ]
+   }
+  ],
+  "factors": [
+   {
+    "id": "real10y_trend",
+    "family": "rates",
+    "direction": "bullish",
+    "title": "US 10-year real yield (inflation-indexed Treasury)",
+    "explanation": "US 10-year real yield (inflation-indexed Treasury) changed by -0.15 percentage points over 31 days (1.95 on 2026-10-29 to 1.8 on 2026-11-29). Rule: a fall of 0.1 percentage points or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads bullish.",
+    "points": [
+     {
+      "label": "US 10-year real yield (inflation-indexed Treasury)",
+      "period": "2026-10-29",
+      "value": 1.95,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "US 10-year real yield (inflation-indexed Treasury)",
+      "period": "2026-11-29",
+      "value": 1.8,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "us10y_trend",
+    "family": "rates",
+    "direction": "neutral",
+    "title": "US 10-year Treasury yield",
+    "explanation": "US 10-year Treasury yield changed by -0.1 percentage points over 31 days (4.3 on 2026-10-29 to 4.2 on 2026-11-29). Rule: a fall of 0.15 percentage points or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads neutral.",
+    "points": [
+     {
+      "label": "US 10-year Treasury yield",
+      "period": "2026-10-29",
+      "value": 4.3,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "US 10-year Treasury yield",
+      "period": "2026-11-29",
+      "value": 4.2,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "us2y_trend",
+    "family": "rates",
+    "direction": "neutral",
+    "title": "US 2-year Treasury yield",
+    "explanation": "US 2-year Treasury yield changed by -0.15 percentage points over 31 days (4.1 on 2026-10-29 to 3.95 on 2026-11-29). Rule: a fall of 0.15 percentage points or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads neutral.",
+    "points": [
+     {
+      "label": "US 2-year Treasury yield",
+      "period": "2026-10-29",
+      "value": 4.1,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "US 2-year Treasury yield",
+      "period": "2026-11-29",
+      "value": 3.95,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "dollar_broad_trend",
+    "family": "dollar",
+    "direction": "bullish",
+    "title": "Broad US dollar index (Federal Reserve, nominal)",
+    "explanation": "Broad US dollar index (Federal Reserve, nominal) changed by -1.23 % over 31 days (122 on 2026-10-29 to 120.5 on 2026-11-29). Rule: a fall of 0.5 % or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads bullish.",
+    "points": [
+     {
+      "label": "Broad US dollar index (Federal Reserve, nominal)",
+      "period": "2026-10-29",
+      "value": 122.0,
+      "unit": "index",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "Broad US dollar index (Federal Reserve, nominal)",
+      "period": "2026-11-29",
+      "value": 120.5,
+      "unit": "index",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "fed_target_upper_trend",
+    "family": "policy",
+    "direction": "bullish",
+    "title": "Federal funds target rate, upper limit",
+    "explanation": "Federal funds target rate, upper limit changed by -0.25 percentage points over 95 days (4.75 on 2026-08-26 to 4.5 on 2026-11-29). Rule: a fall of 0.1 percentage points or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads bullish.",
+    "points": [
+     {
+      "label": "Federal funds target rate, upper limit",
+      "period": "2026-08-26",
+      "value": 4.75,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "Federal funds target rate, upper limit",
+      "period": "2026-11-29",
+      "value": 4.5,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "surprise_0",
+    "family": "surprises",
+    "direction": "bearish",
+    "title": "CPI m/m",
+    "explanation": "CPI m/m was released on 2026-11-28 12:00 UTC: actual 0.4 and forecast 0.3 (% m/m). It came in above the forecast by 0.1. This reads bearish for gold.",
+    "points": [
+     {
+      "label": "CPI m/m (actual)",
+      "period": "2026-11-28 12:00 UTC",
+      "value": 0.4,
+      "unit": "% m/m",
+      "source": "SYNTHETIC calendar file (not a real calendar)"
+     },
+     {
+      "label": "CPI m/m (forecast)",
+      "period": "2026-11-28 12:00 UTC",
+      "value": 0.3,
+      "unit": "% m/m",
+      "source": "SYNTHETIC calendar file (not a real calendar)"
+     }
+    ]
+   },
+   {
+    "id": "surprise_1",
+    "family": "surprises",
+    "direction": "bearish",
+    "title": "Unemployment rate",
+    "explanation": "Unemployment rate was released on 2026-11-29 12:00 UTC: actual 4.2 and forecast 4.3 (%). It came in below the forecast by 0.1. This reads bearish for gold.",
+    "points": [
+     {
+      "label": "Unemployment rate (actual)",
+      "period": "2026-11-29 12:00 UTC",
+      "value": 4.2,
+      "unit": "%",
+      "source": "SYNTHETIC calendar file (not a real calendar)"
+     },
+     {
+      "label": "Unemployment rate (forecast)",
+      "period": "2026-11-29 12:00 UTC",
+      "value": 4.3,
+      "unit": "%",
+      "source": "SYNTHETIC calendar file (not a real calendar)"
+     }
+    ]
+   },
+   {
+    "id": "vix_context",
+    "family": "context",
+    "direction": "context",
+    "title": "VIX (CBOE volatility index)",
+    "explanation": "The VIX was 18.4 on 2026-11-29, against 16.2 on 2026-10-29. Shown for context only: it does not vote.",
+    "points": [
+     {
+      "label": "VIX (CBOE volatility index)",
+      "period": "2026-11-29",
+      "value": 18.4,
+      "unit": "index",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "VIX (CBOE volatility index)",
+      "period": "2026-10-29",
+      "value": 16.2,
+      "unit": "index",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "missing_dxy",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "DXY (ICE US Dollar Index)",
+    "explanation": "FRED does not carry the ICE DXY and no other provider is configured.",
+    "points": []
+   },
+   {
+    "id": "missing_geopolitics",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Geopolitical developments",
+    "explanation": "No news provider is configured. Nothing is written in its place.",
+    "points": []
+   },
+   {
+    "id": "missing_gold_news",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Gold-related news",
+    "explanation": "No news provider is configured. Nothing is written in its place.",
+    "points": []
+   },
+   {
+    "id": "missing_central_bank_demand",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Central-bank gold demand",
+    "explanation": "No data provider for it is configured.",
+    "points": []
+   }
+  ],
+  "upcoming_events": {
+   "hours": 72,
+   "impacts": [
+    "high"
+   ],
+   "calendar_state": "ok",
+   "events": [
+    {
+     "name": "Nonfarm payrolls",
+     "category": "nfp",
+     "release_time": "2026-12-01T18:00:00Z",
+     "impact": "high",
+     "actual": null,
+     "forecast": 180,
+     "previous": 150,
+     "unit": "thousand",
+     "country": "US",
+     "released": false,
+     "surprise": null,
+     "relevance": "Jobs added. Stronger hiring than expected can raise rate expectations."
+    }
+   ]
+  },
+  "computed_at": "2026-11-30T12:00:00Z"
+ },
+ "working_restriction": {
+  "state": "clear",
+  "reason": "No matching release is inside its window now.",
+  "checked_at": "2026-11-30T12:00:00Z",
+  "window": {
+   "before_minutes": 30,
+   "after_minutes": 30,
+   "impacts": [
+    "high"
+   ]
+  },
+  "active": [],
+  "restricted_until": null,
+  "next_event": {
+   "name": "Nonfarm payrolls",
+   "release_time": "2026-12-01T18:00:00Z",
+   "impact": "high"
+  },
+  "covers_until": "2026-12-06T12:00:00Z"
+ },
+ "window_restriction": {
+  "state": "restricted",
+  "reason": "Nonfarm payrolls is inside its window.",
+  "checked_at": "2026-12-01T17:50:00Z",
+  "window": {
+   "before_minutes": 30,
+   "after_minutes": 30,
+   "impacts": [
+    "high"
+   ]
+  },
+  "active": [
+   {
+    "name": "Nonfarm payrolls",
+    "release_time": "2026-12-01T18:00:00Z",
+    "impact": "high"
+   }
+  ],
+  "restricted_until": "2026-12-01T18:30:00Z",
+  "next_event": {
+   "name": "Nonfarm payrolls",
+   "release_time": "2026-12-01T18:00:00Z",
+   "impact": "high"
+  },
+  "covers_until": "2026-12-06T12:00:00Z"
+ },
+ "partial_series": {
+  "provider": {
+   "name": "fred",
+   "source": "SYNTHETIC test data (not FRED)",
+   "notice": "This product uses the FRED\u00ae API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.",
+   "terms_url": "https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+   "refresh_seconds": 900.0
+  },
+  "series": [
+   {
+    "id": "us2y",
+    "label": "US 2-year Treasury yield",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "Short-term yields follow expectations for the Fed's policy rate. Rising yields make non-interest-paying gold less attractive.",
+    "max_age_days": 7,
+    "state": "unavailable",
+    "reason": "SYNTHETIC: this series was left out on purpose",
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "us10y",
+    "label": "US 10-year Treasury yield",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "A higher long-term yield raises what an investor gives up by holding gold, which pays no interest.",
+    "max_age_days": 7,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/us10y",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 4.2
+    },
+    "previous": {
+     "period": "2026-10-29",
+     "value": 4.3
+    },
+    "change": -0.1,
+    "history": [
+     {
+      "period": "2026-10-29",
+      "value": 4.3
+     },
+     {
+      "period": "2026-11-29",
+      "value": 4.2
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "real10y",
+    "label": "US 10-year real yield (inflation-indexed Treasury)",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "rates",
+    "note": null,
+    "relevance": "The yield after inflation. It is the most-watched rate for gold: a falling real yield has tended to support gold, a rising one to weigh on it.",
+    "max_age_days": 7,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/real10y",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 1.8
+    },
+    "previous": {
+     "period": "2026-10-29",
+     "value": 1.95
+    },
+    "change": -0.15,
+    "history": [
+     {
+      "period": "2026-10-29",
+      "value": 1.95
+     },
+     {
+      "period": "2026-11-29",
+      "value": 1.8
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "dollar_broad",
+    "label": "Broad US dollar index (Federal Reserve, nominal)",
+    "unit": "index",
+    "frequency": "daily",
+    "role": "dollar",
+    "note": "This is the Federal Reserve's trade-weighted index. It is not the ICE DXY, which FRED does not carry.",
+    "relevance": "Gold is priced in dollars, so a stronger dollar tends to weigh on it and a weaker dollar to support it.",
+    "max_age_days": 10,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/dollar_broad",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 120.5
+    },
+    "previous": {
+     "period": "2026-10-29",
+     "value": 122.0
+    },
+    "change": -1.5,
+    "history": [
+     {
+      "period": "2026-10-29",
+      "value": 122.0
+     },
+     {
+      "period": "2026-11-29",
+      "value": 120.5
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "vix",
+    "label": "VIX (CBOE volatility index)",
+    "unit": "index",
+    "frequency": "daily",
+    "role": "risk",
+    "note": "Shown for context. It never moves the bias.",
+    "relevance": "A measure of expected stock-market swings. Shown for context: it does not change the bias.",
+    "max_age_days": 7,
+    "state": "stale",
+    "reason": "SYNTHETIC: the newest value is 100 days old",
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/vix",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-08-22",
+     "value": 18.4
+    },
+    "previous": {
+     "period": "2026-07-22",
+     "value": 16.2
+    },
+    "change": 2.2,
+    "history": [
+     {
+      "period": "2026-07-22",
+      "value": 16.2
+     },
+     {
+      "period": "2026-08-22",
+      "value": 18.4
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "fed_target_upper",
+    "label": "Federal funds target rate, upper limit",
+    "unit": "% a year",
+    "frequency": "daily",
+    "role": "policy",
+    "note": null,
+    "relevance": "The Fed's policy rate sets the cost of money. Cuts have tended to support gold and hikes to weigh on it.",
+    "max_age_days": 10,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/fed_target_upper",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-11-29",
+     "value": 4.5
+    },
+    "previous": {
+     "period": "2026-08-26",
+     "value": 4.75
+    },
+    "change": -0.25,
+    "history": [
+     {
+      "period": "2026-08-26",
+      "value": 4.75
+     },
+     {
+      "period": "2026-11-29",
+      "value": 4.5
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "cpi",
+    "label": "CPI, all items",
+    "unit": "index 1982-84=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Inflation. A hotter reading than expected can push rate expectations up, which tends to weigh on gold in the short term.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/cpi",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 319.0
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 318.2
+    },
+    "change": 0.8,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 318.2
+     },
+     {
+      "period": "2026-10-26",
+      "value": 319.0
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "core_cpi",
+    "label": "Core CPI (without food and energy)",
+    "unit": "index 1982-84=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Inflation without food and energy, which the Fed watches closely for the trend.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/core_cpi",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 324.9
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 324.1
+    },
+    "change": 0.8,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 324.1
+     },
+     {
+      "period": "2026-10-26",
+      "value": 324.9
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "ppi",
+    "label": "PPI, final demand",
+    "unit": "index Nov 2009=100",
+    "frequency": "monthly",
+    "role": "inflation",
+    "note": null,
+    "relevance": "Prices at the producer level, an early look at inflation pressure.",
+    "max_age_days": 75,
+    "state": "unavailable",
+    "reason": "SYNTHETIC: this series was left out on purpose",
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": null,
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": null,
+    "previous": null,
+    "change": null,
+    "history": [],
+    "skipped_values": 0
+   },
+   {
+    "id": "nfp",
+    "label": "Nonfarm payrolls",
+    "unit": "thousands of jobs",
+    "frequency": "monthly",
+    "role": "labour",
+    "note": null,
+    "relevance": "Jobs added. Stronger hiring than expected can raise rate expectations.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/nfp",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 159250.0
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 159100.0
+    },
+    "change": 150.0,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 159100.0
+     },
+     {
+      "period": "2026-10-26",
+      "value": 159250.0
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "unemployment",
+    "label": "Unemployment rate",
+    "unit": "%",
+    "frequency": "monthly",
+    "role": "labour",
+    "note": null,
+    "relevance": "A rising rate points to a weaker labour market and can raise the odds of rate cuts.",
+    "max_age_days": 75,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/unemployment",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 4.3
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 4.2
+    },
+    "change": 0.1,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 4.2
+     },
+     {
+      "period": "2026-10-26",
+      "value": 4.3
+     }
+    ],
+    "skipped_values": 0
+   },
+   {
+    "id": "gdp",
+    "label": "Real GDP",
+    "unit": "billions of chained 2017 dollars",
+    "frequency": "quarterly",
+    "role": "growth",
+    "note": null,
+    "relevance": "The size of the economy. Faster growth than expected can raise rate expectations.",
+    "max_age_days": 150,
+    "state": "ok",
+    "reason": null,
+    "source": "SYNTHETIC test data (not FRED)",
+    "source_url": "https://example.invalid/series/gdp",
+    "fetched_at": "2026-11-30T12:00:00Z",
+    "latest": {
+     "period": "2026-10-26",
+     "value": 23310.0
+    },
+    "previous": {
+     "period": "2026-08-25",
+     "value": 23200.0
+    },
+    "change": 110.0,
+    "history": [
+     {
+      "period": "2026-08-25",
+      "value": 23200.0
+     },
+     {
+      "period": "2026-10-26",
+      "value": 23310.0
+     }
+    ],
+    "skipped_values": 0
+   }
+  ],
+  "not_provided": [
+   {
+    "id": "dxy",
+    "title": "DXY (ICE US Dollar Index)",
+    "reason": "FRED does not carry the ICE DXY and no other provider is configured."
+   },
+   {
+    "id": "geopolitics",
+    "title": "Geopolitical developments",
+    "reason": "No news provider is configured. Nothing is written in its place."
+   },
+   {
+    "id": "gold_news",
+    "title": "Gold-related news",
+    "reason": "No news provider is configured. Nothing is written in its place."
+   },
+   {
+    "id": "central_bank_demand",
+    "title": "Central-bank gold demand",
+    "reason": "No data provider for it is configured."
+   }
+  ],
+  "attempted_at": "2026-11-30T12:00:00Z"
+ },
+ "partial_calendar": {
+  "calendar": {
+   "state": "stale",
+   "reason": "the file was last written 12 days ago (the limit is 7)",
+   "source": "SYNTHETIC calendar file (not a real calendar)",
+   "data_timestamp": "2026-11-18T12:00:00Z",
+   "covers_until": "2026-11-18T12:00:00Z",
+   "rejected_total": 2,
+   "rejected": [
+    {
+     "line": 7,
+     "reason": "impact 'huge' must be high, medium or low"
+    },
+    {
+     "line": 9,
+     "reason": "release_time_utc '2026-12-10 13:30' has no time zone: add Z for UTC or an offset like +05:30"
+    }
+   ]
+  },
+  "events": [],
+  "window": {
+   "from": "2026-11-23T12:00:00Z",
+   "to": "2026-12-14T12:00:00Z"
+  },
+  "total_events": 1
+ },
+ "partial_bias": {
+  "provider": {
+   "name": "fred",
+   "source": "SYNTHETIC test data (not FRED)",
+   "notice": "This product uses the FRED\u00ae API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.",
+   "terms_url": "https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+   "refresh_seconds": 900.0
+  },
+  "bias": "bullish",
+  "score": 0.6,
+  "voting": 3,
+  "caveat": "These are written rules of thumb about how gold has tended to react. They are not a forecast and not advice, and the Risk Engine does not read them.",
+  "families": [
+   {
+    "family": "rates",
+    "label": "Interest rates",
+    "vote": 0,
+    "weight": 0.3,
+    "reason": "the series disagree, so the family stays neutral",
+    "factors": [
+     "real10y_trend",
+     "us10y_trend",
+     "us2y_trend"
+    ]
+   },
+   {
+    "family": "dollar",
+    "label": "US dollar",
+    "vote": 1,
+    "weight": 0.25,
+    "reason": "every series that could be read points the same way",
+    "factors": [
+     "dollar_broad_trend"
+    ]
+   },
+   {
+    "family": "policy",
+    "label": "Fed policy",
+    "vote": 1,
+    "weight": 0.2,
+    "reason": "every series that could be read points the same way",
+    "factors": [
+     "fed_target_upper_trend"
+    ]
+   },
+   {
+    "family": "surprises",
+    "label": "Data surprises",
+    "vote": null,
+    "weight": 0.25,
+    "reason": "nothing in this family could be read",
+    "factors": [
+     "surprises_calendar"
+    ]
+   }
+  ],
+  "factors": [
+   {
+    "id": "real10y_trend",
+    "family": "rates",
+    "direction": "bullish",
+    "title": "US 10-year real yield (inflation-indexed Treasury)",
+    "explanation": "US 10-year real yield (inflation-indexed Treasury) changed by -0.15 percentage points over 31 days (1.95 on 2026-10-29 to 1.8 on 2026-11-29). Rule: a fall of 0.1 percentage points or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads bullish.",
+    "points": [
+     {
+      "label": "US 10-year real yield (inflation-indexed Treasury)",
+      "period": "2026-10-29",
+      "value": 1.95,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "US 10-year real yield (inflation-indexed Treasury)",
+      "period": "2026-11-29",
+      "value": 1.8,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "us10y_trend",
+    "family": "rates",
+    "direction": "neutral",
+    "title": "US 10-year Treasury yield",
+    "explanation": "US 10-year Treasury yield changed by -0.1 percentage points over 31 days (4.3 on 2026-10-29 to 4.2 on 2026-11-29). Rule: a fall of 0.15 percentage points or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads neutral.",
+    "points": [
+     {
+      "label": "US 10-year Treasury yield",
+      "period": "2026-10-29",
+      "value": 4.3,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "US 10-year Treasury yield",
+      "period": "2026-11-29",
+      "value": 4.2,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "us2y_trend",
+    "family": "rates",
+    "direction": "unavailable",
+    "title": "US 2-year Treasury yield",
+    "explanation": "US 2-year Treasury yield is unavailable: SYNTHETIC: this series was left out on purpose.",
+    "points": []
+   },
+   {
+    "id": "dollar_broad_trend",
+    "family": "dollar",
+    "direction": "bullish",
+    "title": "Broad US dollar index (Federal Reserve, nominal)",
+    "explanation": "Broad US dollar index (Federal Reserve, nominal) changed by -1.23 % over 31 days (122 on 2026-10-29 to 120.5 on 2026-11-29). Rule: a fall of 0.5 % or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads bullish.",
+    "points": [
+     {
+      "label": "Broad US dollar index (Federal Reserve, nominal)",
+      "period": "2026-10-29",
+      "value": 122.0,
+      "unit": "index",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "Broad US dollar index (Federal Reserve, nominal)",
+      "period": "2026-11-29",
+      "value": 120.5,
+      "unit": "index",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "fed_target_upper_trend",
+    "family": "policy",
+    "direction": "bullish",
+    "title": "Federal funds target rate, upper limit",
+    "explanation": "Federal funds target rate, upper limit changed by -0.25 percentage points over 95 days (4.75 on 2026-08-26 to 4.5 on 2026-11-29). Rule: a fall of 0.1 percentage points or more is bullish for gold, a rise of the same size is bearish, anything smaller is neutral. This reads bullish.",
+    "points": [
+     {
+      "label": "Federal funds target rate, upper limit",
+      "period": "2026-08-26",
+      "value": 4.75,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     },
+     {
+      "label": "Federal funds target rate, upper limit",
+      "period": "2026-11-29",
+      "value": 4.5,
+      "unit": "% a year",
+      "source": "SYNTHETIC test data (not FRED)"
+     }
+    ]
+   },
+   {
+    "id": "surprises_calendar",
+    "family": "surprises",
+    "direction": "unavailable",
+    "title": "Data surprises",
+    "explanation": "The calendar is stale: the file was last written 12 days ago (the limit is 7).",
+    "points": []
+   },
+   {
+    "id": "vix_context",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "VIX (CBOE volatility index)",
+    "explanation": "VIX (CBOE volatility index) is stale: SYNTHETIC: the newest value is 100 days old.",
+    "points": []
+   },
+   {
+    "id": "missing_dxy",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "DXY (ICE US Dollar Index)",
+    "explanation": "FRED does not carry the ICE DXY and no other provider is configured.",
+    "points": []
+   },
+   {
+    "id": "missing_geopolitics",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Geopolitical developments",
+    "explanation": "No news provider is configured. Nothing is written in its place.",
+    "points": []
+   },
+   {
+    "id": "missing_gold_news",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Gold-related news",
+    "explanation": "No news provider is configured. Nothing is written in its place.",
+    "points": []
+   },
+   {
+    "id": "missing_central_bank_demand",
+    "family": "context",
+    "direction": "unavailable",
+    "title": "Central-bank gold demand",
+    "explanation": "No data provider for it is configured.",
+    "points": []
+   }
+  ],
+  "upcoming_events": {
+   "hours": 72,
+   "impacts": [
+    "high"
+   ],
+   "calendar_state": "stale",
+   "events": []
+  },
+  "computed_at": "2026-11-30T12:00:00Z"
+ },
+ "partial_restriction": {
+  "state": "unknown",
+  "reason": "The calendar is stale: the file was last written 12 days ago (the limit is 7), so scheduled releases cannot be checked.",
+  "checked_at": "2026-11-30T12:00:00Z",
+  "window": {
+   "before_minutes": 30,
+   "after_minutes": 30,
+   "impacts": [
+    "high"
+   ]
+  },
+  "active": [],
+  "restricted_until": null,
+  "next_event": null,
+  "covers_until": "2026-11-18T12:00:00Z"
+ }
+}

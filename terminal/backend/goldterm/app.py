@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from . import __version__
-from .api import analysis, events, health, market, safety, ws
+from .api import analysis, events, health, macro, market, safety, ws
 from .config import Settings
 from .core import Core, build_core
 from .marketdata.errors import MarketDataError
@@ -62,9 +62,10 @@ async def _market_loop(core: Core) -> None:
 
 def create_app(settings: Optional[Settings] = None, *, clock: Optional[Callable[[], datetime]] = None,
                approval_verifier: Optional[Callable[[str], bool]] = None,
-               market_client=None) -> FastAPI:
+               market_client=None, macro_series_provider=None, macro_calendar_provider=None) -> FastAPI:
     settings = settings or Settings.from_env()
-    core = build_core(settings, clock=clock, approval_verifier=approval_verifier, market_client=market_client)
+    core = build_core(settings, clock=clock, approval_verifier=approval_verifier, market_client=market_client,
+                      macro_series_provider=macro_series_provider, macro_calendar_provider=macro_calendar_provider)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -86,6 +87,7 @@ def create_app(settings: Optional[Settings] = None, *, clock: Optional[Callable[
     app.include_router(events.router)
     app.include_router(market.router)
     app.include_router(analysis.router)
+    app.include_router(macro.router)
     app.include_router(safety.router)
     app.include_router(ws.router)
 

@@ -19,7 +19,7 @@ export const realHealth = {
   safety: realSafety,
   broker: { status: "ok", detail: "MT5 bridge reachable and MT5 connected to the broker", account_kind: "demo", server: "VTMarkets-Demo" },
   market_data: { status: "ok", detail: "ticks are fresh", freshness: "fresh", tick_age_seconds: 0.502, offset_source: "observed" },
-  macro: { status: "unavailable", detail: "No macro provider is configured (Stage 6)." },
+  macro: { status: "not_configured", detail: "No macro data provider is configured (GT_MACRO_PROVIDER)." },
   agent: { status: "not_configured", detail: "The Claude agent is not built yet (Stage 7)." },
   trading_ready: { ready: false, blockers: ["execution: not built yet (Stage 10)"] },
 };
