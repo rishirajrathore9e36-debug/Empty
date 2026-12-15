@@ -210,7 +210,7 @@ export function Settings() {
 
       <Tile title="About">
         <p className="max-w-prose text-mute">
-          Gold Terminal is built on the day-trader-skill tools by Jake Schincariol (MIT licence). Nothing here is investment advice.
+          Gold Terminal, developed by Rishi Raj Rathore. Nothing here is investment advice.
         </p>
         <p className="mt-3 max-w-prose text-mute">
           TradingView Lightweight Charts™. Copyright (c) 2025 TradingView, Inc.{" "}

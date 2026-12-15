@@ -136,7 +136,7 @@ describe("Settings: connections and what is not configurable yet", () => {
     const notes = tile("Not configurable yet").getAllByRole("note");
     expect(notes).toHaveLength(6);
     expect(notes.map((n) => n.textContent ?? "").join("|")).toContain("Needs the independent risk engine (Stage 9).");
-    expect(screen.getByText(/Jake Schincariol \(MIT licence\)/)).toBeTruthy();
+    expect(screen.getByText(/developed by Rishi Raj Rathore/)).toBeTruthy();
   });
 
   it("shows the chart library's attribution notice with a link to TradingView, and links the other licences", () => {
