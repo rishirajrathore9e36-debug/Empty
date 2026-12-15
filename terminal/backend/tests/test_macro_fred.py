@@ -73,8 +73,18 @@ def test_a_good_reply_becomes_oldest_first_numbers_and_dots_are_counted_not_used
 def test_an_old_newest_value_makes_the_series_stale_using_its_own_limit():
     old = fetch(Fake(reply(("2026-11-20", "1.9"))), "real10y")                 # 20 days, limit 7
     assert old.state == STALE and "20 days old" in old.reason
-    monthly = fetch(Fake(reply(("2026-10-01", "320.1"))), "cpi")               # 70 days, limit 75
+    monthly = fetch(Fake(reply(("2026-10-01", "320.1"))), "cpi")               # 70 days, limit 90
     assert monthly.state == OK
+
+
+def test_monthly_and_quarterly_limits_cover_the_gap_between_releases_and_no_more():
+    # A monthly value is dated the first of its month and the next one arrives about 75 days later, so 90 is the
+    # limit; a quarterly one is dated the first day of its quarter and the next arrives about 210 days later.
+    assert fetch(Fake(reply(("2026-09-11", "320.1"))), "cpi").state == OK       # 90 days old
+    stale = fetch(Fake(reply(("2026-09-10", "320.1"))), "cpi")                  # 91 days old
+    assert stale.state == STALE and "91 days old" in stale.reason
+    assert fetch(Fake(reply(("2026-05-04", "24000"))), "gdp").state == OK       # 220 days old
+    assert fetch(Fake(reply(("2026-05-03", "24000"))), "gdp").state == STALE    # 221 days old
 
 
 @pytest.mark.parametrize("value", [".", "", "n/a", "nan", "inf", "-inf", "NaN"])

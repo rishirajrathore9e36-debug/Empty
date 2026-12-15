@@ -28,12 +28,12 @@ SERIES: Tuple[SeriesSpec, ...] = (
     SeriesSpec("vix", "VIXCLS", "VIX (CBOE volatility index)", "index", "daily", 7, "risk", 60,
                "Shown for context. It never moves the bias."),
     SeriesSpec("fed_target_upper", "DFEDTARU", "Federal funds target rate, upper limit", "% a year", "daily", 10, "policy", 130),
-    SeriesSpec("cpi", "CPIAUCSL", "CPI, all items", "index 1982-84=100", "monthly", 75, "inflation", 16),
-    SeriesSpec("core_cpi", "CPILFESL", "Core CPI (without food and energy)", "index 1982-84=100", "monthly", 75, "inflation", 16),
-    SeriesSpec("ppi", "PPIFID", "PPI, final demand", "index Nov 2009=100", "monthly", 75, "inflation", 16),
-    SeriesSpec("nfp", "PAYEMS", "Nonfarm payrolls", "thousands of jobs", "monthly", 75, "labour", 16),
-    SeriesSpec("unemployment", "UNRATE", "Unemployment rate", "%", "monthly", 75, "labour", 16),
-    SeriesSpec("gdp", "GDPC1", "Real GDP", "billions of chained 2017 dollars", "quarterly", 150, "growth", 8),
+    SeriesSpec("cpi", "CPIAUCSL", "CPI, all items", "index 1982-84=100", "monthly", 90, "inflation", 16),
+    SeriesSpec("core_cpi", "CPILFESL", "Core CPI (without food and energy)", "index 1982-84=100", "monthly", 90, "inflation", 16),
+    SeriesSpec("ppi", "PPIFID", "PPI, final demand", "index Nov 2009=100", "monthly", 90, "inflation", 16),
+    SeriesSpec("nfp", "PAYEMS", "Nonfarm payrolls", "thousands of jobs", "monthly", 90, "labour", 16),
+    SeriesSpec("unemployment", "UNRATE", "Unemployment rate", "%", "monthly", 90, "labour", 16),
+    SeriesSpec("gdp", "GDPC1", "Real GDP", "billions of chained 2017 dollars", "quarterly", 220, "growth", 8),
 )
 BY_ID: Dict[str, SeriesSpec] = {s.id: s for s in SERIES}
 

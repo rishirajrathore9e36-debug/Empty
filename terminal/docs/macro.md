@@ -47,9 +47,9 @@ All twelve are read from `https://api.stlouisfed.org/fred/series/observations`.
 | dollar_broad | DTWEXBGS | broad US dollar index (Federal Reserve, nominal; not the ICE DXY) | daily | 10 | dollar vote |
 | fed_target_upper | DFEDTARU | federal funds target rate, upper limit | daily | 10 | policy vote |
 | vix | VIXCLS | VIX | daily | 7 | context only, no vote |
-| cpi, core_cpi, ppi | CPIAUCSL, CPILFESL, PPIFID | price indexes | monthly | 75 | shown for reference |
-| nfp, unemployment | PAYEMS, UNRATE | jobs | monthly | 75 | shown for reference |
-| gdp | GDPC1 | real GDP | quarterly | 150 | shown for reference |
+| cpi, core_cpi, ppi | CPIAUCSL, CPILFESL, PPIFID | price indexes | monthly | 90 | shown for reference |
+| nfp, unemployment | PAYEMS, UNRATE | jobs | monthly | 90 | shown for reference |
+| gdp | GDPC1 | real GDP | quarterly | 220 | shown for reference |
 
 The monthly and quarterly series are index levels and are shown for reference. A release only votes when
 it is in your calendar file with both an actual and a forecast.
